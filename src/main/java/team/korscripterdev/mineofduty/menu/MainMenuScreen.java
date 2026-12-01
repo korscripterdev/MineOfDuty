@@ -1,0 +1,90 @@
+package team.korscripterdev.mineofduty.menu;
+
+import team.korscripterdev.mineofduty.MineOfDuty;
+import team.korscripterdev.mineofduty.font.FontWeight;
+import team.korscripterdev.mineofduty.gui.Screen;
+import team.korscripterdev.mineofduty.ui.core.FlexLayout;
+import team.korscripterdev.mineofduty.ui.core.Theme;
+import team.korscripterdev.mineofduty.ui.core.Widget;
+import team.korscripterdev.mineofduty.ui.render.Icons;
+import team.korscripterdev.mineofduty.ui.render.UiRenderer;
+import team.korscripterdev.mineofduty.ui.widget.Button;
+import team.korscripterdev.mineofduty.ui.widget.Modal;
+
+/** Title menu. The live 3D scene behind it is drawn by the world renderer. */
+public final class MainMenuScreen extends Screen {
+	private float time;
+
+	@Override
+	public boolean onBack() {
+		return false;
+	}
+
+	@Override
+	public void tick(float dt) {
+		time += dt;
+	}
+
+	@Override
+	protected void build() {
+		Widget column = new Widget().layout(FlexLayout.column(2));
+		column.anchor(0, 0.5f, 0, 0.5f, 84, 70, 0, 0);
+		column.prefW = 380;
+		column.add(menu("menu.new_game", Icons.Icon.PLAY, this::newGame));
+		column.add(menu("menu.continue", Icons.Icon.CONTINUE, this::continueGame));
+		column.add(menu("menu.campaign", Icons.Icon.BOOK, () -> {
+		}));
+		column.add(menu("menu.saves", Icons.Icon.FOLDER, () -> {
+		}));
+		column.add(menu("menu.user_maps", Icons.Icon.MAP, () -> {
+		}));
+		column.add(menu("menu.editor", Icons.Icon.EDIT, () -> {
+		}));
+		column.add(menu("menu.settings", Icons.Icon.GEAR, () -> {
+		}));
+		column.add(menu("menu.credits", Icons.Icon.USERS, () -> {
+		}));
+		column.add(menu("menu.quit", Icons.Icon.POWER, this::confirmQuit));
+		add(column);
+	}
+
+	private Button menu(String key, Icons.Icon icon, Runnable action) {
+		Button b = new Button(ui.tr(key), action).style(Button.Style.MENU).icon(icon);
+		b.prefH = 54;
+		return b;
+	}
+
+	private void newGame() {
+	}
+
+	private void continueGame() {
+	}
+
+	private void confirmQuit() {
+		Modal m = new Modal(ui.tr("menu.quit_confirm_title"));
+		m.text(ui, ui.tr("menu.quit_confirm_body"));
+		m.button(ui.tr("common.cancel"), Button.Style.SECONDARY, () -> m.close(ui));
+		m.button(ui.tr("menu.quit"), Button.Style.DANGER, () -> engine.host().requestQuit());
+		m.onCancel(() -> m.close(ui));
+		m.open(ui);
+	}
+
+	@Override
+	public void renderBackdrop(UiRenderer r) {
+		float w = r.width(), h = r.height();
+		r.gradient(0, 0, w * 0.55f, h, 0, 0xCC050807, 0xCC050807);
+		r.gradient(w * 0.55f, 0, w * 0.15f, h, 0, 0x00000000, 0x00000000);
+	}
+
+	@Override
+	public void renderExtra(UiRenderer r) {
+		Theme t = ui.theme();
+		float h = r.height();
+		float ty = h * 0.5f - 300;
+		r.text("MINE OF DUTY", 84, ty, FontWeight.BLACK, 60, t.textPrimary);
+		r.text(ui.tr("game.tagline"), 88, ty + 78, FontWeight.MEDIUM, 17, t.textSecondary);
+		r.rect(88, ty + 116, 56, 3, t.accent);
+		r.text(MineOfDuty.TITLE + " " + engine.version() + " · Minecraft 1.20.1", 84, h - 64, FontWeight.MEDIUM, 13, t.textMuted);
+		r.text(ui.tr("menu.made_by", MineOfDuty.AUTHOR), 84, h - 42, FontWeight.SEMI_BOLD, 13, t.textSecondary);
+	}
+}
