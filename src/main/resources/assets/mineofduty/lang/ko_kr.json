@@ -23,5 +23,14 @@
 	"error.body": "게임이 예기치 못한 오류를 만났습니다. 안전 모드로 다시 시작하면 고급 그래픽 효과를 끄고 최소 렌더러로 실행합니다.",
 	"error.report": "오류 보고서: {0}",
 	"error.safe_mode": "안전 모드로 계속",
-	"error.menu": "메인 메뉴"
+	"error.menu": "메인 메뉴",
+	"loading.materials": "재질을 불러오는 중",
+	"loading.shaders": "셰이더를 컴파일하는 중",
+	"loading.textures": "표면 텍스처를 생성하는 중",
+	"loading.textures_upload": "텍스처를 GPU로 보내는 중",
+	"loading.props": "소품 모델을 만드는 중",
+	"loading.structures": "랜드마크를 세우는 중",
+	"loading.city": "무너진 도시를 짓는 중",
+	"loading.city_upload": "도시를 배치하는 중",
+	"loading.streaming": "주변 지형을 불러오는 중"
 }

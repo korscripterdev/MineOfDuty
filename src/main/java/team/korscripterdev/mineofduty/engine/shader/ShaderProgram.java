@@ -53,7 +53,16 @@ public final class ShaderProgram implements GpuResources.Resource {
 			GL20.glDeleteProgram(prog);
 			throw new ShaderException(name + ": link failed\n" + log);
 		}
+		bindBlock(prog, "Frame", team.korscripterdev.mineofduty.engine.gl.UniformBuffer.FRAME);
+		bindBlock(prog, "Lights", team.korscripterdev.mineofduty.engine.gl.UniformBuffer.LIGHTS);
+		bindBlock(prog, "Materials", team.korscripterdev.mineofduty.engine.gl.UniformBuffer.MATERIALS);
+		bindBlock(prog, "Shadows", team.korscripterdev.mineofduty.engine.gl.UniformBuffer.SHADOWS);
 		return new ShaderProgram(name, prog);
+	}
+
+	private static void bindBlock(int prog, String block, int binding) {
+		int idx = org.lwjgl.opengl.GL31.glGetUniformBlockIndex(prog, block);
+		if (idx != org.lwjgl.opengl.GL31.GL_INVALID_INDEX) org.lwjgl.opengl.GL31.glUniformBlockBinding(prog, idx, binding);
 	}
 
 	private static int compile(int type, String src, String label, List<String> files) throws ShaderException {

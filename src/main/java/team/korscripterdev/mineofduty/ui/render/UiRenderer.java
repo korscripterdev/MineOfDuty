@@ -191,6 +191,19 @@ public final class UiRenderer {
 		shape(x, y, w, h, radius, 0, 0, topArgb, bottomArgb, T_SHAPE);
 	}
 
+	/** Left-to-right color gradient (no corner rounding). */
+	public void gradientH(float x, float y, float w, float h, int leftArgb, int rightArgb) {
+		ensure(1);
+		float x0 = x * scale, y0 = y * scale, x1 = (x + w) * scale, y1 = (y + h) * scale;
+		float cx = (x0 + x1) * 0.5f, cy = (y0 + y1) * 0.5f, hw = (x1 - x0) * 0.5f + 2, hh = (y1 - y0) * 0.5f + 2;
+		int cl = rgba(leftArgb), cr = rgba(rightArgb);
+		vertex(x0, y0, x0 - cx, y0 - cy, cl, T_SHAPE, 0, hw, hh, 0, 0, 0);
+		vertex(x1, y0, x1 - cx, y0 - cy, cr, T_SHAPE, 0, hw, hh, 0, 0, 0);
+		vertex(x1, y1, x1 - cx, y1 - cy, cr, T_SHAPE, 0, hw, hh, 0, 0, 0);
+		vertex(x0, y1, x0 - cx, y1 - cy, cl, T_SHAPE, 0, hw, hh, 0, 0, 0);
+		quads++;
+	}
+
 	public void border(float x, float y, float w, float h, float radius, float thickness, int argb) {
 		shape(x, y, w, h, radius, thickness, 0, argb, argb, T_SHAPE);
 	}

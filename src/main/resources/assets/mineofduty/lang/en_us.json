@@ -23,5 +23,14 @@
 	"error.body": "The game hit an unexpected error. Safe mode restarts with advanced graphics disabled and the minimal renderer.",
 	"error.report": "Crash report: {0}",
 	"error.safe_mode": "Continue in safe mode",
-	"error.menu": "Main menu"
+	"error.menu": "Main menu",
+	"loading.materials": "Loading materials",
+	"loading.shaders": "Compiling shaders",
+	"loading.textures": "Generating surface textures",
+	"loading.textures_upload": "Uploading textures",
+	"loading.props": "Modeling props",
+	"loading.structures": "Raising landmarks",
+	"loading.city": "Building the fallen city",
+	"loading.city_upload": "Placing the city",
+	"loading.streaming": "Streaming nearby terrain"
 }

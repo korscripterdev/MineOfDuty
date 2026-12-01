@@ -14,6 +14,8 @@ public final class Framebuffer implements GpuResources.Resource {
 		public static final ColorFormat RGBA16F = new ColorFormat(GL30.GL_RGBA16F, GL11.GL_RGBA, GL30.GL_HALF_FLOAT, true);
 		public static final ColorFormat R8 = new ColorFormat(GL30.GL_R8, GL11.GL_RED, GL11.GL_UNSIGNED_BYTE, true);
 		public static final ColorFormat R16F = new ColorFormat(GL30.GL_R16F, GL11.GL_RED, GL11.GL_FLOAT, true);
+		public static final ColorFormat R32F = new ColorFormat(GL30.GL_R32F, GL11.GL_RED, GL11.GL_FLOAT, false);
+		public static final ColorFormat RG16F = new ColorFormat(GL30.GL_RG16F, GL30.GL_RG, GL11.GL_FLOAT, true);
 	}
 
 	private final String label;

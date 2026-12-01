@@ -79,8 +79,17 @@ public final class Mesh implements GpuResources.Resource {
 			int loc = 4 + i;
 			GL20.glEnableVertexAttribArray(loc);
 			GL20.glVertexAttribPointer(loc, 4, GL11.GL_FLOAT, false, INSTANCE_STRIDE, base + i * 16L);
-			GL33.glVertexAttribDivisor(loc, 1);
+			vertexAttribDivisor(loc, 1);
 		}
+	}
+
+	/**
+	 * GL 3.3 core or ARB_instanced_arrays. Minecraft asks for a 3.2 context, and some drivers (e.g. NVIDIA)
+	 * then expose only the ARB entry point.
+	 */
+	public static void vertexAttribDivisor(int index, int divisor) {
+		if (org.lwjgl.opengl.GL.getCapabilities().OpenGL33) GL33.glVertexAttribDivisor(index, divisor);
+		else org.lwjgl.opengl.ARBInstancedArrays.glVertexAttribDivisorARB(index, divisor);
 	}
 
 	/** Binds without instance arrays; shaders read the constant attribute values set with glVertexAttrib4f. */

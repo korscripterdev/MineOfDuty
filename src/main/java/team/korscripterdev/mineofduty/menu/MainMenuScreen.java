@@ -21,6 +21,14 @@ public final class MainMenuScreen extends Screen {
 	}
 
 	@Override
+	public void onOpen() {
+		if (engine.world() != null) {
+			engine.setCameraDriver(new MenuScene(engine.world(), engine.world().infection() < 0.5f));
+			engine.setWorldTimeScale(0.15f);
+		}
+	}
+
+	@Override
 	public void tick(float dt) {
 		time += dt;
 	}
@@ -72,8 +80,10 @@ public final class MainMenuScreen extends Screen {
 	@Override
 	public void renderBackdrop(UiRenderer r) {
 		float w = r.width(), h = r.height();
-		r.gradient(0, 0, w * 0.55f, h, 0, 0xCC050807, 0xCC050807);
-		r.gradient(w * 0.55f, 0, w * 0.15f, h, 0, 0x00000000, 0x00000000);
+		// left-side scrim keeps the menu readable over the live scene
+		r.gradientH(0, 0, w * 0.32f, h, 0xD0050807, 0x9A050807);
+		r.gradientH(w * 0.32f, 0, w * 0.3f, h, 0x9A050807, 0x00050807);
+		r.gradient(0, h * 0.7f, w, h * 0.3f, 0, 0x00000000, 0x99000000);
 	}
 
 	@Override

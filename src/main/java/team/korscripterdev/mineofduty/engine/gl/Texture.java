@@ -131,9 +131,18 @@ public final class Texture implements GpuResources.Resource {
 
 	public void generateMipmaps() {
 		GL.bindTexture(0, target, id);
+		if (!mipmapped) GL11.glTexParameteri(target, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR_MIPMAP_NEAREST);
 		GL30.glGenerateMipmap(target);
 		GL.unbindTexture(0, target);
 		mipmapped = true;
+	}
+
+	/** Switches sampling between bilinear and nearest. */
+	public void setLinear(boolean linear) {
+		GL.bindTexture(0, target, id);
+		GL11.glTexParameteri(target, GL11.GL_TEXTURE_MAG_FILTER, linear ? GL11.GL_LINEAR : GL11.GL_NEAREST);
+		if (!mipmapped) GL11.glTexParameteri(target, GL11.GL_TEXTURE_MIN_FILTER, linear ? GL11.GL_LINEAR : GL11.GL_NEAREST);
+		GL.unbindTexture(0, target);
 	}
 
 	public void bind(int unit) {

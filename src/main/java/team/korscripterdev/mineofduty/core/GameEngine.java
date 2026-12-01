@@ -21,6 +21,14 @@ import team.korscripterdev.mineofduty.integration.MinecraftHost;
 import team.korscripterdev.mineofduty.localization.Lang;
 import team.korscripterdev.mineofduty.menu.ErrorScreen;
 import team.korscripterdev.mineofduty.menu.MainMenuScreen;
+import team.korscripterdev.mineofduty.menu.MenuScene;
+import team.korscripterdev.mineofduty.engine.camera.Camera;
+import team.korscripterdev.mineofduty.engine.material.MaterialLibrary;
+import team.korscripterdev.mineofduty.engine.renderer.RenderSettings;
+import team.korscripterdev.mineofduty.engine.renderer.WorldRenderer;
+import team.korscripterdev.mineofduty.engine.texture.TextureSet;
+import team.korscripterdev.mineofduty.world.World;
+import team.korscripterdev.mineofduty.world.structure.PropLibrary;
 import team.korscripterdev.mineofduty.menu.SplashScreen;
 import team.korscripterdev.mineofduty.platform.GamePaths;
 import team.korscripterdev.mineofduty.platform.Platform;
@@ -62,6 +70,22 @@ public final class GameEngine {
 	private UiContext ui;
 	private ScreenManager screens;
 	private SelfTestDriver selfTest;
+	private final MaterialLibrary materials = new MaterialLibrary();
+	private final TextureSet textures = new TextureSet();
+	private final PropLibrary props = new PropLibrary();
+	private RenderSettings renderSettings;
+	private WorldRenderer renderer;
+	private World world;
+	private final Camera camera = new Camera();
+	private CameraDriver cameraDriver;
+	/** Multiplier for world time (0 freezes the clock in menus). */
+	private float worldTimeScale = 1f;
+	private float worldTime;
+
+	/** Moves the camera each frame (menu scene paths, player view, editor, cinematics). */
+	public interface CameraDriver {
+		void update(Camera camera, float dt);
+	}
 
 	private boolean gpuReady;
 	private boolean loaded;
@@ -160,6 +184,46 @@ public final class GameEngine {
 		return screens;
 	}
 
+	public World world() {
+		return world;
+	}
+
+	public WorldRenderer renderer() {
+		return renderer;
+	}
+
+	public MaterialLibrary materials() {
+		return materials;
+	}
+
+	public PropLibrary props() {
+		return props;
+	}
+
+	public Camera camera() {
+		return camera;
+	}
+
+	public void setCameraDriver(CameraDriver d) {
+		cameraDriver = d;
+	}
+
+	public void setWorldTimeScale(float s) {
+		worldTimeScale = s;
+	}
+
+	public RenderSettings renderSettings() {
+		return renderSettings;
+	}
+
+	/** Rebuilds renderer settings from the user settings (after the settings screen applies changes). */
+	public void applyGraphicsSettings() {
+		renderSettings = RenderSettings.from(settings(), safeMode());
+		if (renderer != null) renderer.applySettings(renderSettings);
+		if (world != null && world.streamer() != null) world.streamer().setViewDistance(renderSettings.viewDistance, renderSettings.vegetationDensity);
+		camera.far = Math.max(4500f, renderSettings.viewDistance * 2f);
+	}
+
 	public Loader loader() {
 		return loader;
 	}
@@ -238,8 +302,36 @@ public final class GameEngine {
 	}
 
 	private void buildLoader() {
+		renderSettings = RenderSettings.from(settings(), safeMode());
+		camera.far = Math.max(4500f, renderSettings.viewDistance * 2f);
 		loader.step("loading.fonts", 1f, () -> {
 			for (FontWeight w : new FontWeight[] {FontWeight.MEDIUM, FontWeight.SEMI_BOLD}) fonts.prewarm(w, lang.allText());
+		});
+		loader.step("loading.materials", 1f, () -> {
+			try {
+				materials.load();
+			} catch (IOException e) {
+				throw new IllegalStateException("materials: " + e.getMessage(), e);
+			}
+			materials.upload();
+			textures.beginGenerate(renderSettings.textureSize, 0x7E47L);
+		});
+		loader.step("loading.shaders", 4f, () -> {
+			renderer = new WorldRenderer(shaders, caps, materials, textures, renderSettings);
+			renderer.init();
+		});
+		loader.waitFor("loading.textures", 4f, textures::isGenerated);
+		loader.step("loading.textures_upload", 1f, () -> textures.upload(caps, renderSettings.anisotropy));
+		loader.step("loading.props", 2f, props::build);
+		loader.step("loading.structures", 4f, () -> {
+			world = new World(World.DEFAULT_SEED, materials, props);
+			world.buildStructures();
+		});
+		loader.waitFor("loading.city", 3f, () -> world.cityGenerated());
+		loader.step("loading.city_upload", 2f, () -> world.finishCity(renderSettings.viewDistance, renderSettings.vegetationDensity));
+		loader.waitFor("loading.streaming", 6f, () -> {
+			world.stream(MenuScene.FOCUS, 12);
+			return world.streamer().isReady(MenuScene.FOCUS.x, MenuScene.FOCUS.z, 200f);
 		});
 		loader.waitFor("loading.glyphs", 2f, () -> fonts.pendingGlyphs() < 32);
 	}
@@ -296,6 +388,19 @@ public final class GameEngine {
 		GL.viewport(0, 0, fbW, fbH);
 		GL.clearColor(0.02f, 0.025f, 0.024f, 1f);
 		GL.clear(true, true);
+
+		boolean showWorld = loaded && world != null && world.isReady() && renderer != null && textures.ready() && top != null && top.showsWorld();
+		if (showWorld) {
+			worldTime += frameDt;
+			if (cameraDriver != null) cameraDriver.update(camera, frameDt);
+			world.tick(frameDt, worldTimeScale, camera.position);
+			world.stream(camera.position, 4);
+			renderer.particles().update(frameDt, world.environment.wind);
+			renderer.render(world.scene, camera, world.environment, worldTime, frameDt, bridge.hostFramebuffer(), fbW, fbH, true);
+			uiRenderer.setBlurTexture(renderer.uiBlurTexture(), 0.85f);
+		} else {
+			uiRenderer.setBlurTexture(0, 1f);
+		}
 
 		uiRenderer.begin(fbW, fbH, uiScale);
 		boolean pointer = top == null || !top.capturesMouse();
@@ -399,6 +504,11 @@ public final class GameEngine {
 		LOG.info("Shutting down");
 		settingsStore.save();
 		try {
+			if (world != null) world.dispose();
+			if (renderer != null) renderer.dispose();
+			props.dispose();
+			textures.dispose();
+			materials.dispose();
 			if (uiRenderer != null) uiRenderer.dispose();
 			shaders.dispose();
 			fonts.close();

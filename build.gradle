@@ -32,6 +32,7 @@ loom {
 			inherit client
 			name "Mine of Duty Self Test"
 			vmArg "-Dmineofduty.selftest=true"
+			programArgs "--width", "1600", "--height", "900"
 		}
 	}
 }
