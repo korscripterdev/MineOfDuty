@@ -1,0 +1,31 @@
+{
+	"tables": {
+		"urban": {"rolls": 2, "entries": [
+			{"item": "pulse_cell", "min": 6, "max": 18, "weight": 4},
+			{"item": "ration", "min": 1, "max": 2, "weight": 3},
+			{"item": "canned_peaches", "min": 1, "max": 1, "weight": 1},
+			{"item": "scrap", "min": 2, "max": 6, "weight": 3},
+			{"item": "battery", "min": 1, "max": 2, "weight": 2},
+			{"item": "bandage", "min": 1, "max": 2, "weight": 2},
+			{"item": "radio_part", "min": 1, "max": 1, "weight": 0.5}
+		]},
+		"medical": {"rolls": 2, "entries": [
+			{"item": "medkit", "min": 1, "max": 1, "weight": 3},
+			{"item": "bandage", "min": 1, "max": 3, "weight": 4},
+			{"item": "antiseptic", "min": 1, "max": 2, "weight": 3},
+			{"item": "cure_syringe", "min": 1, "max": 1, "weight": 1}
+		]},
+		"lab": {"rolls": 3, "entries": [
+			{"item": "antiseptic", "min": 1, "max": 2, "weight": 3},
+			{"item": "pulse_cell", "min": 10, "max": 20, "weight": 3},
+			{"item": "battery", "min": 1, "max": 3, "weight": 2},
+			{"item": "seed_packet", "min": 1, "max": 3, "weight": 1},
+			{"item": "medkit", "min": 1, "max": 1, "weight": 1}
+		]},
+		"camp_stash": {"rolls": 3, "entries": [
+			{"item": "ration", "min": 1, "max": 3, "weight": 3},
+			{"item": "pulse_cell", "min": 10, "max": 20, "weight": 2},
+			{"item": "bandage", "min": 1, "max": 2, "weight": 2}
+		]}
+	}
+}
