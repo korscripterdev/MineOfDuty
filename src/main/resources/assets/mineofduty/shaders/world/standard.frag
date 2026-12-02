@@ -129,8 +129,15 @@ void main() {
 	vec2 baseUV = v_UV * u_MatProps[id].w;
 	bool allowPuddles = matFlag(id, 1.0);
 #endif
-	// variation per instance keeps repeated props from looking identical
-	s.albedo *= 0.9 + 0.2 * fract(v_Params.y * 7.31);
+	// per-instance color: values >= 16 carry a packed RGB565 tint (characters' clothing, skin, hair),
+	// smaller values are a random variation that keeps repeated props from looking identical
+	if (v_Params.y >= 16.0) {
+		float code = v_Params.y - 16.0;
+		vec3 tint = vec3(floor(code / 2048.0) / 31.0, floor(mod(code, 2048.0) / 32.0) / 63.0, mod(code, 32.0) / 31.0);
+		s.albedo *= tint * 1.25;
+	} else {
+		s.albedo *= 0.9 + 0.2 * fract(v_Params.y * 7.31);
+	}
 	s.ao = detail.a;
 	vec3 tn = vec3((detail.rg * 2.0 - 1.0) * normalStrength, 1.0);
 	s.rough = clamp(s.rough * (0.6 + detail.b * 0.8), 0.03, 1.0);

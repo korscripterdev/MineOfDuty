@@ -153,7 +153,7 @@ public final class PostProcessor {
 		exposure[exposureIndex].color(0).bind(3);
 		p.set("u_BloomStrength", rs.bloom ? 0.06f + env.infection * 0.02f : 0f);
 		p.set("u_Vignette", (rs.vignette ? 0.35f : 0f) + pp.extraVignette * 0.6f);
-		p.set("u_Grain", rs.filmGrain ? 0.035f : 0f);
+		p.set("u_Grain", rs.filmGrain ? 0.016f : 0f);
 		p.set("u_Chromatic", rs.chromatic ? 1f : 0f);
 		p.set("u_MotionBlur", rs.motionBlur ? 0.6f : 0f);
 		p.set("u_LensFlare", rs.lensFlare ? 1f : 0f);

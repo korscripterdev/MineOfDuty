@@ -63,6 +63,21 @@ public final class RenderObject {
 		return this;
 	}
 
+	/** Sets a per-instance RGB tint (packed RGB565 in the variation channel, decoded by the shader). */
+	public RenderObject tint(int rgb) {
+		int r = ((rgb >> 16) & 255) >> 3, g = ((rgb >> 8) & 255) >> 2, b = (rgb & 255) >> 3;
+		variation = 16f + ((r << 11) | (g << 5) | b);
+		return this;
+	}
+
+	/** Sets the world matrix directly (animated character parts). */
+	public RenderObject setWorld(Mat4 m) {
+		world.set(m);
+		if (mesh != null) mesh.bounds().transformed(world, bounds);
+		position.set(m.m[12], m.m[13], m.m[14]);
+		return this;
+	}
+
 	public RenderObject updateTransform() {
 		world.compose(position, rotation, scale);
 		if (mesh != null) mesh.bounds().transformed(world, bounds);
