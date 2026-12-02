@@ -42,6 +42,8 @@ public final class SelfTestDriver {
 	private int stepFrames;
 	private static final int STEP_TIMEOUT_FRAMES = 60 * 120;
 
+	private final List<Consumer<GameEngine>> everyFrame = new ArrayList<>();
+
 	public SelfTestDriver(GameEngine engine) {
 		this.engine = engine;
 	}
@@ -70,6 +72,53 @@ public final class SelfTestDriver {
 			return --waitFrames <= 0;
 		});
 		return this;
+	}
+
+	/** Waits for wall-clock seconds (the game keeps running). */
+	public SelfTestDriver seconds(float secs) {
+		long[] until = {0};
+		steps.add(e -> {
+			if (until[0] == 0) until[0] = System.nanoTime() + (long) (secs * 1e9);
+			if (System.nanoTime() < until[0]) return false;
+			until[0] = 0;
+			return true;
+		});
+		return this;
+	}
+
+	/**
+	 * Runs {@code action} every frame until {@code done} holds (records a failed check on timeout).
+	 */
+	public SelfTestDriver repeatUntil(String what, Consumer<GameEngine> action, BooleanSupplier done, float timeoutSeconds) {
+		long[] until = {0};
+		steps.add(e -> {
+			if (until[0] == 0) until[0] = System.nanoTime() + (long) (timeoutSeconds * 1e9);
+			try {
+				if (done.getAsBoolean()) {
+					until[0] = 0;
+					return true;
+				}
+				action.accept(e);
+			} catch (Throwable t) {
+				LOG.error("Self-test loop failed: {}", what, t);
+				check("loop: " + what, false, CrashHandler.summary(t));
+				until[0] = 0;
+				return true;
+			}
+			if (System.nanoTime() > until[0]) {
+				check("timeout: " + what, false, "not reached within " + timeoutSeconds + " s");
+				until[0] = 0;
+				return true;
+			}
+			return false;
+		});
+		return this;
+	}
+
+	/** Waits until the condition holds, failing the named check on timeout instead of hanging. */
+	public SelfTestDriver waitFor(String what, BooleanSupplier cond, float timeoutSeconds) {
+		return repeatUntil(what, e -> {
+		}, cond, timeoutSeconds);
 	}
 
 	public SelfTestDriver run(String what, Consumer<GameEngine> action) {
@@ -101,6 +150,15 @@ public final class SelfTestDriver {
 		return this;
 	}
 
+	/** Registers an action that runs every frame from this point of the script on. */
+	public SelfTestDriver everyFrame(Consumer<GameEngine> action) {
+		steps.add(e -> {
+			everyFrame.add(action);
+			return true;
+		});
+		return this;
+	}
+
 	public SelfTestDriver screenshot(String name) {
 		steps.add(e -> {
 			pendingShot = name;
@@ -120,6 +178,13 @@ public final class SelfTestDriver {
 	public void update() {
 		if (finished) return;
 		stepFrames++;
+		for (Consumer<GameEngine> a : everyFrame) {
+			try {
+				a.accept(engine);
+			} catch (Throwable t) {
+				LOG.error("Self-test per-frame action failed", t);
+			}
+		}
 		while (index < steps.size()) {
 			boolean done = steps.get(index).run(engine);
 			if (!done) return;
