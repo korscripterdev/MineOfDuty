@@ -28,6 +28,19 @@ import team.korscripterdev.mineofduty.engine.renderer.RenderSettings;
 import team.korscripterdev.mineofduty.engine.renderer.WorldRenderer;
 import team.korscripterdev.mineofduty.engine.texture.TextureSet;
 import team.korscripterdev.mineofduty.world.World;
+import team.korscripterdev.mineofduty.diagnostics.DebugOverlay;
+import team.korscripterdev.mineofduty.chat.ChatLog;
+import team.korscripterdev.mineofduty.console.ConsoleCommands;
+import team.korscripterdev.mineofduty.map.WorldMapImage;
+import team.korscripterdev.mineofduty.diagnostics.Screenshot;
+import team.korscripterdev.mineofduty.engine.animation.CharacterParts;
+import team.korscripterdev.mineofduty.gameplay.GameData;
+import team.korscripterdev.mineofduty.gameplay.GameSession;
+import team.korscripterdev.mineofduty.hud.GameplayScreen;
+import team.korscripterdev.mineofduty.menu.CreditsScreen;
+import team.korscripterdev.mineofduty.save.SaveData;
+import team.korscripterdev.mineofduty.save.SaveManager;
+import team.korscripterdev.mineofduty.save.SessionSerializer;
 import team.korscripterdev.mineofduty.world.structure.PropLibrary;
 import team.korscripterdev.mineofduty.menu.SplashScreen;
 import team.korscripterdev.mineofduty.platform.GamePaths;
@@ -81,6 +94,16 @@ public final class GameEngine {
 	/** Multiplier for world time (0 freezes the clock in menus). */
 	private float worldTimeScale = 1f;
 	private float worldTime;
+	private GameData gameData;
+	private final CharacterParts parts = new CharacterParts();
+	private SaveManager saves;
+	private GameSession session;
+	private boolean checkpointRequested;
+	private float autosaveTimer;
+	private final DebugOverlay debugOverlay = new DebugOverlay(this);
+	private final ChatLog chatLog = new ChatLog();
+	private final ConsoleCommands console = new ConsoleCommands();
+	private final WorldMapImage mapImage = new WorldMapImage();
 
 	/** Moves the camera each frame (menu scene paths, player view, editor, cinematics). */
 	public interface CameraDriver {
@@ -97,6 +120,7 @@ public final class GameEngine {
 	private int fbW = 1, fbH = 1;
 	private long frameCount;
 	private boolean shutdownDone;
+	private boolean pendingScreenshot;
 
 	public GameEngine(GamePaths paths, String version) {
 		this.paths = paths;
@@ -204,12 +228,199 @@ public final class GameEngine {
 		return camera;
 	}
 
+	// ---------------------------------------------------------------- user maps and the editor
+
+	private team.korscripterdev.mineofduty.editor.MapStore mapStore;
+	private team.korscripterdev.mineofduty.editor.MapRuntime mapRuntime;
+	private String playingMapId;
+	private team.korscripterdev.mineofduty.editor.MapDocument playingMap;
+	private boolean playingFromEditor;
+
+	public team.korscripterdev.mineofduty.editor.MapStore maps() {
+		if (mapStore == null) mapStore = new team.korscripterdev.mineofduty.editor.MapStore(paths.maps(), n -> props.names().contains(n));
+		return mapStore;
+	}
+
+	public team.korscripterdev.mineofduty.editor.MapRuntime mapRuntime() {
+		if (mapRuntime == null) mapRuntime = new team.korscripterdev.mineofduty.editor.MapRuntime(world);
+		return mapRuntime;
+	}
+
+	/** Opens the editor on a map (its props are placed into the live world). */
+	public void openEditor(String id, team.korscripterdev.mineofduty.editor.MapDocument d) {
+		endSession();
+		resetWorldState();
+		mapRuntime().load(d);
+		playingMapId = null;
+		playingMap = null;
+		playingFromEditor = false;
+		screens.replaceAll(new team.korscripterdev.mineofduty.editor.EditorScreen(id, d), true);
+	}
+
+	/** Plays a user map; from the editor this is Play-in-Editor and the pause menu offers to return. */
+	public void playMap(String id, team.korscripterdev.mineofduty.editor.MapDocument d, boolean fromEditor) {
+		endSession();
+		resetWorldState();
+		mapRuntime().load(d);
+		setWorldTimeScale(1f);
+		playingMapId = id;
+		playingMap = d;
+		playingFromEditor = fromEditor;
+		session = new GameSession(this, world, gameData, parts, World.DEFAULT_SEED ^ id.hashCode());
+		session.startCustomMap(d);
+		camera.resetHistory();
+		screens.replaceAll(new GameplayScreen(), true);
+	}
+
+	public boolean playingUserMap() {
+		return session != null && playingMap != null;
+	}
+
+	public boolean playingFromEditor() {
+		return playingUserMap() && playingFromEditor;
+	}
+
+	/** Restarts the user map being played (game over retry). */
+	public void restartMap() {
+		if (playingMap != null) playMap(playingMapId, playingMap, playingFromEditor);
+	}
+
+	/** Leaves Play-in-Editor and returns to the editor with the same document. */
+	public void returnToEditor() {
+		if (playingMap == null) return;
+		String id = playingMapId;
+		team.korscripterdev.mineofduty.editor.MapDocument d = playingMap;
+		endSession();
+		resetWorldState();
+		playingMap = null;
+		playingMapId = null;
+		playingFromEditor = false;
+		screens.replaceAll(new team.korscripterdev.mineofduty.editor.EditorScreen(id, d), true);
+	}
+
+	/** Removes the user map layer from the world. */
+	public void closeMap() {
+		if (mapRuntime != null) mapRuntime.clear();
+		playingMap = null;
+		playingMapId = null;
+		playingFromEditor = false;
+	}
+
 	public void setCameraDriver(CameraDriver d) {
 		cameraDriver = d;
 	}
 
 	public void setWorldTimeScale(float s) {
 		worldTimeScale = s;
+	}
+
+	public GameSession session() {
+		return session;
+	}
+
+	public GameData gameData() {
+		return gameData;
+	}
+
+	public SaveManager saves() {
+		return saves;
+	}
+
+	public ChatLog chatLog() {
+		return chatLog;
+	}
+
+	public ConsoleCommands console() {
+		return console;
+	}
+
+	public WorldMapImage mapImage() {
+		return mapImage;
+	}
+
+	public DebugOverlay debugOverlay() {
+		return debugOverlay;
+	}
+
+	/** Starts a new playthrough from the camp. */
+	public void newGame() {
+		endSession();
+		closeMap();
+		resetWorldState();
+		try {
+			session = new GameSession(this, world, gameData, parts, World.DEFAULT_SEED);
+			session.startNewGame(gameData.companionCopies());
+		} catch (IOException e) {
+			showError("new game", e);
+			return;
+		}
+		autosaveTimer = 0;
+		screens.replaceAll(new GameplayScreen(), true);
+		requestCheckpoint();
+	}
+
+	/** Loads a save slot into a new session. */
+	public boolean loadGame(String slot) {
+		SaveData d;
+		try {
+			d = saves.load(slot);
+		} catch (SaveManager.SaveException e) {
+			LOG.error("Load failed: {}", e.getMessage());
+			return false;
+		}
+		endSession();
+		closeMap();
+		resetWorldState();
+		session = new GameSession(this, world, gameData, parts, d.worldSeed == 0 ? World.DEFAULT_SEED : d.worldSeed);
+		SessionSerializer.restore(session, d);
+		world.weather.setLocked(false);
+		camera.resetHistory();
+		screens.replaceAll(new GameplayScreen(), true);
+		return true;
+	}
+
+	public boolean saveGame(String slot) {
+		// user maps are short sandbox sessions: they never overwrite campaign saves
+		if (session == null || session.gameOver || session.endingActive() || session.customMap() != null) return false;
+		try {
+			saves.save(slot, SessionSerializer.snapshot(session, version));
+			return true;
+		} catch (SaveManager.SaveException e) {
+			LOG.error("Save failed: {}", e.getMessage());
+			return false;
+		}
+	}
+
+	/** Saves the checkpoint slot at the end of this frame (missions, discoveries, boss kills). */
+	public void requestCheckpoint() {
+		checkpointRequested = true;
+	}
+
+	public void endSession() {
+		if (session != null) session.detachVisuals();
+		session = null;
+	}
+
+	private void resetWorldState() {
+		world.setInfection(1f);
+		world.setRestorationRadius(-1f);
+		world.weather.setLocked(false);
+		world.physics.clear();
+		world.collision.bodies().clear();
+	}
+
+	public void returnToMenu() {
+		endSession();
+		closeMap();
+		setWorldTimeScale(1f);
+		resetWorldState();
+		screens.replaceAll(new MainMenuScreen(), true);
+	}
+
+	/** Called when the ending's flyover finished: roll credits, then free roam in the restored world. */
+	public void onEndingFinished() {
+		requestCheckpoint();
+		screens.push(new CreditsScreen(true));
 	}
 
 	public RenderSettings renderSettings() {
@@ -322,7 +533,18 @@ public final class GameEngine {
 		});
 		loader.waitFor("loading.textures", 4f, textures::isGenerated);
 		loader.step("loading.textures_upload", 1f, () -> textures.upload(caps, renderSettings.anisotropy));
-		loader.step("loading.props", 2f, props::build);
+		loader.step("loading.props", 2f, () -> {
+			props.build();
+			parts.build();
+		});
+		loader.step("loading.data", 2f, () -> {
+			try {
+				gameData = new GameData();
+			} catch (IOException e) {
+				throw new IllegalStateException("game data: " + e.getMessage(), e);
+			}
+			saves = new SaveManager(paths.saves(), paths.backups());
+		});
 		loader.step("loading.structures", 4f, () -> {
 			world = new World(World.DEFAULT_SEED, materials, props);
 			world.buildStructures();
@@ -380,6 +602,7 @@ public final class GameEngine {
 		}
 
 		screens.update(frameDt);
+		chatLog.sync(session, lang.isKorean());
 		if (selfTest != null) selfTest.update();
 		var top = screens.top();
 		host.setCursorGrabbed(top != null && top.capturesMouse() && host.isFocused());
@@ -390,12 +613,15 @@ public final class GameEngine {
 		GL.clear(true, true);
 
 		boolean showWorld = loaded && world != null && world.isReady() && renderer != null && textures.ready() && top != null && top.showsWorld();
+		boolean paused = top == null || top.pausesGame();
+		if (session != null && !paused) session.update(frameDt);
 		if (showWorld) {
-			worldTime += frameDt;
+			worldTime += paused ? 0 : frameDt;
 			if (cameraDriver != null) cameraDriver.update(camera, frameDt);
-			world.tick(frameDt, worldTimeScale, camera.position);
+			world.tick(paused ? 0f : frameDt, session != null ? 1f : worldTimeScale, camera.position);
 			world.stream(camera.position, 4);
 			renderer.particles().update(frameDt, world.environment.wind);
+			drawDeveloperOverlays();
 			renderer.render(world.scene, camera, world.environment, worldTime, frameDt, bridge.hostFramebuffer(), fbW, fbH, true);
 			uiRenderer.setBlurTexture(renderer.uiBlurTexture(), 0.85f);
 		} else {
@@ -405,8 +631,60 @@ public final class GameEngine {
 		uiRenderer.begin(fbW, fbH, uiScale);
 		boolean pointer = top == null || !top.capturesMouse();
 		screens.layoutAndRender(uiRenderer, frameDt, pointer);
+		debugOverlay.render(uiRenderer);
 		uiRenderer.end();
+		if (session != null) {
+			if (checkpointRequested && !session.gameOver) {
+				checkpointRequested = false;
+				saveGame(SaveManager.CHECKPOINT);
+			}
+			int minutes = settings().gameplay.autosaveMinutes;
+			if (minutes > 0 && !paused) {
+				autosaveTimer += frameDt;
+				if (autosaveTimer > minutes * 60f) {
+					autosaveTimer = 0;
+					saveGame(SaveManager.AUTOSAVE);
+				}
+			}
+		}
 		if (selfTest != null) selfTest.afterRender(bridge.hostFramebuffer(), fbW, fbH);
+		if (pendingScreenshot) {
+			pendingScreenshot = false;
+			try {
+				Path f = paths.screenshots().resolve("screenshot-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + ".png");
+				Screenshot.capture(bridge.hostFramebuffer(), fbW, fbH, f);
+				if (session != null) session.notice("스크린샷 저장됨", "Screenshot saved", "MONITOR");
+			} catch (IOException e) {
+				LOG.warn("Screenshot failed: {}", e.getMessage());
+			}
+		}
+	}
+
+	/** Collider and navigation visualization (developer settings or console). */
+	private void drawDeveloperOverlays() {
+		var dev = settings().developer;
+		var lines = renderer.debugLines();
+		if (dev.showColliders) {
+			for (var b : world.collision.near(camera.position.x, camera.position.z, 40f)) lines.box(b.bounds, b.isRamp() ? 0xFFF0C24E : 0xFF6AE6FF);
+			if (session != null) for (var n : session.npcs()) if (n.position().distance(camera.position) < 40f) lines.circle(n.position().x, n.position().y + 0.05f, n.position().z, n.controller.radius, 0xFF7BCB7A);
+		}
+		if (dev.showNavigation && session != null) {
+			var nav = session.nav();
+			int cx = team.korscripterdev.mineofduty.ai.navigation.NavGrid.cell(camera.position.x), cz = team.korscripterdev.mineofduty.ai.navigation.NavGrid.cell(camera.position.z);
+			int level = team.korscripterdev.mineofduty.ai.navigation.NavGrid.levelFor(camera.position.y, world.terrain.height(camera.position.x, camera.position.z));
+			for (int dz = -14; dz <= 14; dz++) {
+				for (int dx = -14; dx <= 14; dx++) {
+					float h = nav.height(cx + dx, cz + dz, level, camera.position.y);
+					if (Float.isNaN(h)) continue;
+					float x0 = cx + dx, z0 = cz + dz;
+					lines.line(x0 + 0.15f, h + 0.06f, z0 + 0.5f, x0 + 0.85f, h + 0.06f, z0 + 0.5f, 0x8066FF99);
+				}
+			}
+			for (var n : session.npcs()) {
+				var path = n.path();
+				for (int i = n.pathIndex(); i + 1 < path.size(); i++) lines.line(path.get(i).x, path.get(i).y + 0.2f, path.get(i).z, path.get(i + 1).x, path.get(i + 1).y + 0.2f, path.get(i + 1).z, 0xFFF5C77E);
+			}
+		}
 	}
 
 	private float computeUiScale(int w, int h) {
@@ -418,6 +696,14 @@ public final class GameEngine {
 		if (e.type() == InputSystem.Type.KEY && e.action() == GLFW.GLFW_PRESS) {
 			if (input.matches(e, Keybinds.Action.FULLSCREEN)) {
 				toggleFullscreen();
+				return;
+			}
+			if (input.matches(e, Keybinds.Action.DEBUG)) {
+				debugOverlay.toggle();
+				return;
+			}
+			if (input.matches(e, Keybinds.Action.SCREENSHOT)) {
+				pendingScreenshot = true;
 				return;
 			}
 		}
@@ -504,9 +790,13 @@ public final class GameEngine {
 		LOG.info("Shutting down");
 		settingsStore.save();
 		try {
+			if (session != null && !session.gameOver && !session.endingActive()) saveGame(SaveManager.AUTOSAVE);
+			endSession();
+			parts.dispose();
 			if (world != null) world.dispose();
 			if (renderer != null) renderer.dispose();
 			props.dispose();
+			mapImage.dispose();
 			textures.dispose();
 			materials.dispose();
 			if (uiRenderer != null) uiRenderer.dispose();

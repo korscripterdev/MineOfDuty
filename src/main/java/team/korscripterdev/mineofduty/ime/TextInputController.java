@@ -109,10 +109,12 @@ public final class TextInputController {
 				buffer.moveRight(false, shift);
 			}
 			case GLFW.GLFW_KEY_UP -> {
+				if (!buffer.isMultiline()) return false;
 				finishComposition();
 				buffer.lineUpDown(-1, shift);
 			}
 			case GLFW.GLFW_KEY_DOWN -> {
+				if (!buffer.isMultiline()) return false;
 				finishComposition();
 				buffer.lineUpDown(1, shift);
 			}

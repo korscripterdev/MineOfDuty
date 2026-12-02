@@ -40,18 +40,12 @@ public final class MainMenuScreen extends Screen {
 		column.prefW = 380;
 		column.add(menu("menu.new_game", Icons.Icon.PLAY, this::newGame));
 		column.add(menu("menu.continue", Icons.Icon.CONTINUE, this::continueGame));
-		column.add(menu("menu.campaign", Icons.Icon.BOOK, () -> {
-		}));
-		column.add(menu("menu.saves", Icons.Icon.FOLDER, () -> {
-		}));
-		column.add(menu("menu.user_maps", Icons.Icon.MAP, () -> {
-		}));
-		column.add(menu("menu.editor", Icons.Icon.EDIT, () -> {
-		}));
-		column.add(menu("menu.settings", Icons.Icon.GEAR, () -> {
-		}));
-		column.add(menu("menu.credits", Icons.Icon.USERS, () -> {
-		}));
+		column.add(menu("menu.campaign", Icons.Icon.BOOK, () -> engine.screens().push(new CampaignScreen())));
+		column.add(menu("menu.saves", Icons.Icon.FOLDER, () -> engine.screens().push(new team.korscripterdev.mineofduty.screens.SavesScreen(team.korscripterdev.mineofduty.screens.SavesScreen.Mode.MANAGE))));
+		column.add(menu("menu.user_maps", Icons.Icon.MAP, () -> engine.screens().push(new team.korscripterdev.mineofduty.editor.UserMapsScreen())));
+		column.add(menu("menu.editor", Icons.Icon.EDIT, this::newMapInEditor));
+		column.add(menu("menu.settings", Icons.Icon.GEAR, () -> engine.screens().push(new SettingsScreen())));
+		column.add(menu("menu.credits", Icons.Icon.USERS, () -> engine.screens().push(new CreditsScreen(false))));
 		column.add(menu("menu.quit", Icons.Icon.POWER, this::confirmQuit));
 		add(column);
 	}
@@ -63,9 +57,32 @@ public final class MainMenuScreen extends Screen {
 	}
 
 	private void newGame() {
+		if (engine.saves().latest() == null) {
+			engine.newGame();
+			return;
+		}
+		Modal m = new Modal(ui.tr("menu.new_game"));
+		m.text(ui, ui.tr("menu.new_game_confirm"));
+		m.button(ui.tr("common.cancel"), Button.Style.SECONDARY, () -> m.close(ui));
+		m.button(ui.tr("menu.new_game"), Button.Style.PRIMARY, () -> {
+			m.close(ui);
+			engine.newGame();
+		});
+		m.onCancel(() -> m.close(ui));
+		m.open(ui);
 	}
 
 	private void continueGame() {
+		var latest = engine.saves().latest();
+		if (latest != null) engine.loadGame(latest.slot());
+	}
+
+	/** Opens the editor on a fresh, unsaved map. */
+	private void newMapInEditor() {
+		team.korscripterdev.mineofduty.editor.MapDocument d = new team.korscripterdev.mineofduty.editor.MapDocument();
+		d.name = ui.tr("maps.untitled");
+		d.author = MineOfDuty.AUTHOR;
+		engine.openEditor(engine.maps().freeId(d.name), d);
 	}
 
 	private void confirmQuit() {
