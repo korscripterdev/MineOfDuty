@@ -74,6 +74,34 @@ test {
 	}
 }
 
+// On Windows, Gradle hands long test classpaths to the JVM through an @argfile that the launcher reads
+// in the system code page, which breaks checkouts under non-ASCII folders. A pathing jar carries the
+// classpath as percent-encoded URIs in its manifest instead.
+def testPathingJar = tasks.register("testPathingJar", Jar) {
+	archiveFileName = "test-classpath.jar"
+	// outside the (possibly non-ASCII) project folder, keyed by project path so checkouts do not collide
+	destinationDirectory = new File(gradle.gradleUserHomeDir, "mineofduty-test/" + Integer.toHexString(projectDir.absolutePath.hashCode()))
+	def cp = sourceSets.test.runtimeClasspath
+	inputs.files(cp)
+	doFirst {
+		def rest = cp.files.findAll { !isJUnitJar(it) }
+		manifest.attributes("Class-Path": rest.collect { it.toURI().toString() }.join(" "))
+	}
+}
+
+static boolean isJUnitJar(File f) {
+	def n = f.name
+	return n.endsWith(".jar") && (n.startsWith("junit-") || n.startsWith("opentest4j") || n.startsWith("apiguardian"))
+}
+
+if (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("windows")) {
+	test {
+		dependsOn testPathingJar
+		// JUnit stays a direct entry (Gradle looks for it there; it lives under ~/.gradle)
+		classpath = files(testPathingJar.flatMap { it.archiveFile }) + sourceSets.test.runtimeClasspath.filter { isJUnitJar(it) }
+	}
+}
+
 jar {
 	from("LICENSE") {
 		rename { "LICENSE_MineOfDutyProject" }

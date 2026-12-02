@@ -28,3 +28,6 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# game logs written next to the project by local launches
+/logs/
