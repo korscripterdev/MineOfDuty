@@ -1,0 +1,122 @@
+{
+	"conversations": [
+		{
+			"id": "seoyun_past", "npc": "seoyun", "once": true,
+			"prompt": {"ko": "예전에 무슨 일을 했어?", "en": "What did you do before all this?"},
+			"start": "a",
+			"nodes": {
+				"a": {"text": {"ko": "구급대원이었어. 세인트 오로라 병원 소속. 안개가 내려온 밤에도 운전대를 잡고 있었지.", "en": "I was a paramedic. St. Aurora Hospital. I was behind the wheel the night the fog came down."},
+					"choices": [
+						{"id": "ask", "text": {"ko": "그날 무슨 일이 있었는지 말해 줄 수 있어?", "en": "Can you tell me what happened that night?"}, "next": "b"},
+						{"id": "leave", "text": {"ko": "말하고 싶을 때 말해 줘.", "en": "Tell me when you're ready."}, "next": "c", "effects": [{"do": "trust", "affinity": 0.05, "trust": 0.08}]}
+					]},
+				"b": {"text": {"ko": "…동료들이 뒤에 있었어. 내가 차를 세웠다면 달라졌을까. 매일 그 생각을 해.", "en": "...My crew was in the back. Would it have changed anything if I'd stopped? I think about it every day."},
+					"choices": [
+						{"id": "comfort", "text": {"ko": "네 잘못이 아니야.", "en": "It wasn't your fault."}, "next": "", "effects": [{"do": "trust", "affinity": 0.1, "trust": 0.05}, {"do": "memory", "type": "CONVERSATION", "detail": "memory.shared_past", "importance": 0.6, "valence": 0.6}]},
+						{"id": "honest", "text": {"ko": "그 질문엔 아무도 답할 수 없어. 지금 할 수 있는 걸 하자.", "en": "No one can answer that. Let's do what we can now."}, "next": "", "effects": [{"do": "trust", "affinity": 0.04, "trust": 0.1}, {"do": "memory", "type": "CONVERSATION", "detail": "memory.shared_past", "importance": 0.6, "valence": 0.4}]}
+					]},
+				"c": {"text": {"ko": "고마워. 언젠가 꼭 말할게.", "en": "Thanks. I'll tell you someday."}}
+			}
+		},
+		{
+			"id": "dohyun_bike", "npc": "dohyun", "once": true,
+			"prompt": {"ko": "오토바이 얘기 좀 해 줘.", "en": "Tell me about your bike."},
+			"start": "a",
+			"nodes": {
+				"a": {"text": {"ko": "배달 일 하면서 이 도시 골목은 전부 외웠어. 그 오토바이는 다리 근처에 두고 왔고. 언젠가 찾으러 갈 거야.", "en": "Delivery work taught me every alley in this city. I left the bike near the bridge. I'll go back for it someday."},
+					"choices": [
+						{"id": "promise", "text": {"ko": "같이 찾으러 가자. 약속할게.", "en": "We'll go get it together. I promise."}, "next": "b", "effects": [{"do": "trust", "affinity": 0.1, "trust": 0.06}, {"do": "memory", "type": "PROMISE", "detail": "memory.promise_bike", "importance": 0.7, "valence": 0.7}]},
+						{"id": "tease", "text": {"ko": "녹슬어서 고철 됐을걸?", "en": "It's probably rusted into scrap."}, "next": "c", "effects": [{"do": "mood", "amount": -0.05}]}
+					]},
+				"b": {"text": {"ko": "진짜지? 기억한다, 그 말.", "en": "Really? I'm holding you to that."}},
+				"c": {"text": {"ko": "야, 내 애마한테 무슨 소리야. 체인만 갈면 돼.", "en": "Hey, don't talk about my baby like that. Just needs a new chain."}}
+			}
+		},
+		{
+			"id": "jia_forest", "npc": "jia", "once": true,
+			"prompt": {"ko": "숲이 왜 이렇게 빨리 자라는 거야?", "en": "Why is the forest growing so fast?"},
+			"start": "a",
+			"nodes": {
+				"a": {"text": {"ko": "식물들도 같은 박자로 떨고 있어. 감염은 사람만 바꾼 게 아니야. 다만 식물에겐 그게 축복처럼 작용했지.", "en": "The plants tremble to the same beat. The infection didn't only change people. For plants, it worked like a blessing."},
+					"choices": [
+						{"id": "after", "text": {"ko": "감염을 고치면 숲은 사라질까?", "en": "If we cure it, will the forest disappear?"}, "next": "b"},
+						{"id": "data", "text": {"ko": "네 연구를 도울게.", "en": "I'll help with your research."}, "next": "c", "effects": [{"do": "trust", "affinity": 0.06, "trust": 0.08}]}
+					]},
+				"b": {"text": {"ko": "모르겠어. 하지만 난 숲이 남았으면 좋겠어. 도시와 숲이 같이 사는 세상. 그게 진짜 회복 아닐까.", "en": "I don't know. But I hope it stays. A world where the city and the forest live together. Isn't that real recovery?"},
+					"effects": [{"do": "memory", "type": "CONVERSATION", "detail": "memory.talked_forest", "importance": 0.5, "valence": 0.6}]},
+				"c": {"text": {"ko": "그럼 씨앗부터 부탁해. 온실이 비어 있거든.", "en": "Then start with seeds. The greenhouse is empty."}}
+			}
+		},
+		{
+			"id": "taeo_camp", "npc": "taeo", "once": true,
+			"prompt": {"ko": "이 캠프는 어떻게 시작됐어?", "en": "How did this camp start?"},
+			"start": "a",
+			"nodes": {
+				"a": {"text": {"ko": "처음엔 나 혼자 버스 정류장에서 불을 피웠어. 연기를 보고 한 명, 또 한 명 찾아왔지. 나는 누구도 돌려보내지 않았어.", "en": "At first it was just me and a fire at a bus stop. People saw the smoke and came, one by one. I never turned anyone away."},
+					"choices": [
+						{"id": "rule", "text": {"ko": "감염자도 돌려보내지 않을 거야?", "en": "Even the infected?"}, "next": "b"},
+						{"id": "thanks", "text": {"ko": "나도 그 연기를 보고 왔어. 고마워.", "en": "I came because of that smoke too. Thank you."}, "next": "", "effects": [{"do": "trust", "affinity": 0.08, "trust": 0.05}]}
+					]},
+				"b": {"text": {"ko": "치료할 수 있다면, 그들도 우리 식구야. 그게 이 캠프의 유일한 규칙이야.", "en": "If they can be cured, they're family too. That's the only rule this camp has."},
+					"effects": [{"do": "flag", "flag": "camp_rule_known"}, {"do": "memory", "type": "CONVERSATION", "detail": "memory.camp_rule", "importance": 0.5, "valence": 0.5}]}
+			}
+		},
+		{
+			"id": "sion_quiet", "npc": "sion", "once": true, "requires": "mission:m03_helix",
+			"prompt": {"ko": "왜 그렇게 말이 없어?", "en": "Why are you so quiet?"},
+			"start": "a",
+			"nodes": {
+				"a": {"text": {"ko": "…나인폴드에서 경고했어. 맥동을 끊어야 한다고. 아무도 듣지 않았지. 그 뒤로는 말이 소용없다고 생각했어.", "en": "...At Ninefold I warned them. Cut the pulse, I said. Nobody listened. After that, I figured words were useless."},
+					"choices": [
+						{"id": "listen", "text": {"ko": "난 들을게. 언제든.", "en": "I'll listen. Anytime."}, "next": "b", "effects": [{"do": "trust", "affinity": 0.08, "trust": 0.12}, {"do": "memory", "type": "CONVERSATION", "detail": "memory.listened", "importance": 0.6, "valence": 0.7}]},
+						{"id": "ninefold", "text": {"ko": "언젠가 나인폴드로 돌아가야 할 거야.", "en": "Someday we'll have to go back to Ninefold."}, "next": "c"}
+					]},
+				"b": {"text": {"ko": "…그래. 고마워.", "en": "...Okay. Thanks."}},
+				"c": {"text": {"ko": "알아. 그때는 내가 앞장설게. 전선은 내가 제일 잘 아니까.", "en": "I know. When we do, I'll lead. I know those lines better than anyone."},
+					"effects": [{"do": "flag", "flag": "sion_will_lead"}]}
+			}
+		},
+		{
+			"id": "companion_spire", "npc": "companion", "once": true, "requires": "knows_spire",
+			"prompt": {"ko": "탑에 대해 어떻게 생각해?", "en": "What do you think about the Spire?"},
+			"start": "a",
+			"nodes": {
+				"a": {"text": {"ko": "솔직히 무서워. 하지만 그게 끝이라면… 가야지. 너랑 같이라면.", "en": "Honestly, it scares me. But if that's where this ends... we go. With you."},
+					"choices": [
+						{"id": "together", "text": {"ko": "끝까지 같이 가자.", "en": "We go all the way, together."}, "next": "", "effects": [{"do": "trust", "affinity": 0.05, "trust": 0.08}, {"do": "memory", "type": "PROMISE", "detail": "memory.promise_spire", "importance": 0.8, "valence": 0.8, "core": true}]},
+						{"id": "stay", "text": {"ko": "무서우면 캠프에 남아도 돼.", "en": "You can stay at camp if you're scared."}, "next": "b"}
+					]},
+				"b": {"text": {"ko": "아니. 남아서 기다리는 게 더 무서워.", "en": "No. Waiting behind would be scarier."}}
+			}
+		},
+		{
+			"id": "survivor_story", "npc": "any", "once": true,
+			"prompt": {"ko": "감염되기 전 일, 기억나요?", "en": "Do you remember anything from before?"},
+			"start": "a",
+			"nodes": {
+				"a": {"text": {"ko": "조각조각이요. 집, 가족, 출근길… 그리고 보라색. 끝없이 같은 박자로 울리던 보라색.", "en": "Pieces. Home, family, the commute... and violet. Violet ringing on the same beat, forever."},
+					"choices": [
+						{"id": "home", "text": {"ko": "가족을 찾는 걸 도울게요.", "en": "I'll help you find your family."}, "next": "b", "effects": [{"do": "trust", "affinity": 0.1, "trust": 0.08}, {"do": "memory", "type": "PROMISE", "detail": "memory.promise_family", "importance": 0.7, "valence": 0.7}]},
+						{"id": "rest", "text": {"ko": "지금은 쉬어요. 기억은 천천히 돌아올 거예요.", "en": "Rest for now. Memories come back slowly."}, "next": "", "effects": [{"do": "mood", "amount": 0.15}]}
+					]},
+				"b": {"text": {"ko": "…고마워요. 정말로.", "en": "...Thank you. Really."}}
+			}
+		},
+		{
+			"id": "meadow_welcome", "npc": "meadow_0", "once": true, "mission": "m06_meadowlight",
+			"prompt": {"ko": "우리는 남쪽 캠프에서 왔어요.", "en": "We came from the camp to the south."},
+			"start": "a",
+			"nodes": {
+				"a": {"text": {"ko": "남쪽에 아직 사람이 있었군요. 메도라이트는 밭을 일구며 버텨 왔어요. 감염자를 치료한다는 소문이 정말인가요?", "en": "So there are still people in the south. Meadowlight survived by working the fields. Is it true you cure the infected?"},
+					"choices": [
+						{"id": "yes", "text": {"ko": "사실이에요. 함께하면 더 많은 사람을 구할 수 있어요.", "en": "It's true. Together we can save more people."}, "next": "b", "effects": [{"do": "flag", "flag": "meadow_allied"}, {"do": "trust", "affinity": 0.1, "trust": 0.15}]},
+						{"id": "trade", "text": {"ko": "먼저 물자를 나누면 어떨까요?", "en": "How about we share supplies first?"}, "next": "c", "effects": [{"do": "give", "item": "ration", "count": 2}]}
+					]},
+				"b": {"text": {"ko": "그렇다면 우리 곡식을 나누죠. 북쪽 다리 너머로 가는 길도 알려 줄게요.", "en": "Then we'll share our grain. And we'll show you the road past the northern bridge."},
+					"effects": [{"do": "flag", "flag": "meadow_allied"}]},
+				"c": {"text": {"ko": "실용적이군요. 좋아요, 거래는 언제나 환영이에요.", "en": "Practical. Good—trade is always welcome."},
+					"next": "b"}
+			}
+		}
+	]
+}

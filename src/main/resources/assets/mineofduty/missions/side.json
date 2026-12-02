@@ -1,0 +1,64 @@
+{
+	"missions": [
+		{
+			"id": "side_seoyun_aurora", "kind": "COMPANION", "autoStart": true, "requires": ["mission:m03_helix"],
+			"title": {"ko": "서윤: 마지막 교대", "en": "Seoyun: The Last Shift"},
+			"summary": {"ko": "서윤은 세인트 오로라 병원에 두고 온 것이 있다고 한다. 동료들과 찍은 사진이다.", "en": "Seoyun left something at St. Aurora Hospital: a photo of her old crew."},
+			"stages": [
+				{"objectives": [{"id": "go", "type": "flag", "flag": "visited:st_aurora", "marker": "hospital_entrance", "text": {"ko": "세인트 오로라 병원에 가기", "en": "Visit St. Aurora Hospital"}}],
+					"onComplete": [{"do": "give_item", "item": "family_photo", "count": "1"}]},
+				{"objectives": [{"id": "talk", "type": "talk", "npc": "seoyun", "text": {"ko": "서윤에게 사진 보여 주기", "en": "Show Seoyun the photo"}}],
+					"onComplete": [{"do": "take_item", "item": "family_photo"}, {"do": "relation", "npc": "seoyun", "affinity": "0.25", "trust": "0.2"}, {"do": "set_flag", "flag": "seoyun_peace"}]}
+			]
+		},
+		{
+			"id": "side_dohyun_crossing", "kind": "COMPANION", "autoStart": true, "requires": ["mission:m06_meadowlight"],
+			"title": {"ko": "도현: 강 건너편", "en": "Dohyun: The Far Bank"},
+			"summary": {"ko": "도현은 북쪽 다리를 건너 본 적이 없다. 무너진 다리를 먼저 정찰하고 싶어 한다.", "en": "Dohyun has never crossed the northern bridge. He wants to scout the broken crossing."},
+			"stages": [
+				{"objectives": [{"id": "go", "type": "flag", "flag": "visited:broken_crossing", "marker": "crossing_trigger", "text": {"ko": "무너진 다리 정찰하기", "en": "Scout the broken bridge"}}]},
+				{"objectives": [{"id": "talk", "type": "talk", "npc": "dohyun", "text": {"ko": "도현과 이야기하기", "en": "Talk to Dohyun"}}],
+					"onComplete": [{"do": "relation", "npc": "dohyun", "affinity": "0.2", "trust": "0.15"}, {"do": "give_item", "item": "pulse_cell", "count": "30"}]}
+			]
+		},
+		{
+			"id": "side_jia_seeds", "kind": "COMPANION", "autoStart": true, "requires": ["mission:m02_signal"],
+			"title": {"ko": "지아: 온실의 씨앗", "en": "Jia: Seeds for the Greenhouse"},
+			"summary": {"ko": "지아는 온실에 심을 씨앗을 모으고 싶어 한다. 연구소나 도시에서 찾을 수 있을 것이다.", "en": "Jia wants seeds for the greenhouse. The institute or the city may have some."},
+			"stages": [
+				{"objectives": [{"id": "seeds", "type": "collect", "item": "seed_packet", "count": 3, "text": {"ko": "씨앗 봉투 모으기", "en": "Collect seed packets"}}]},
+				{"objectives": [{"id": "talk", "type": "talk", "npc": "jia", "text": {"ko": "지아에게 씨앗 건네기", "en": "Bring the seeds to Jia"}}],
+					"onComplete": [{"do": "take_item", "item": "seed_packet", "count": "3"}, {"do": "relation", "npc": "jia", "affinity": "0.25", "trust": "0.15"}, {"do": "set_flag", "flag": "greenhouse_seeded"}]}
+			]
+		},
+		{
+			"id": "side_taeo_stranded", "kind": "COMPANION", "autoStart": true, "requires": ["mission:m01_first_light"],
+			"title": {"ko": "태오: 아무도 남겨 두지 않는다", "en": "Taeo: No One Left Behind"},
+			"summary": {"ko": "태오는 들판과 숲에 고립된 사람들이 있을 거라고 믿는다. 그들을 찾아 캠프로 데려오자.", "en": "Taeo believes people are stranded out in the wilds. Find them and bring them home."},
+			"stages": [
+				{"objectives": [{"id": "rescue", "type": "rescue", "npc": "any", "count": 2, "text": {"ko": "고립된 생존자 구조하기", "en": "Rescue stranded survivors"}}],
+					"onComplete": [{"do": "relation", "npc": "taeo", "affinity": "0.25", "trust": "0.2"}, {"do": "bark", "npc": "taeo", "trigger": "m_rescue_thanks"}]}
+			]
+		},
+		{
+			"id": "side_sion_mast", "kind": "COMPANION", "autoStart": true, "requires": ["mission:m01_first_light"],
+			"title": {"ko": "시온: 안테나", "en": "Sion: The Mast"},
+			"summary": {"ko": "캠프의 무전 안테나를 고치면 더 먼 곳의 신호를 들을 수 있다. 시온에게 부품이 필요하다.", "en": "With the camp's radio mast repaired we could hear further. Sion needs parts."},
+			"stages": [
+				{"objectives": [{"id": "parts", "type": "collect", "item": "radio_part", "count": 2, "text": {"ko": "무전기 부품 모으기", "en": "Collect radio parts"}}]},
+				{"objectives": [{"id": "talk", "type": "talk", "npc": "sion", "text": {"ko": "시온에게 부품 건네기", "en": "Give the parts to Sion"}}],
+					"onComplete": [{"do": "take_item", "item": "radio_part", "count": "2"}, {"do": "relation", "npc": "sion", "affinity": "0.2", "trust": "0.3"}, {"do": "set_flag", "flag": "radio_fixed"},
+						{"do": "subtitle", "speakerKo": "백시온", "speakerEn": "Baek Sion", "ko": "…들려. 메도라이트, 그리고 더 북쪽에서도. 우리만 남은 게 아니었어.", "en": "...I can hear them. Meadowlight, and further north too. We were never alone."}]}
+			]
+		},
+		{
+			"id": "hidden_last_broadcast", "kind": "HIDDEN", "autoStart": true, "requires": ["flag:record:lumen_log"],
+			"title": {"ko": "마지막 방송", "en": "The Last Broadcast"},
+			"summary": {"ko": "지하철역 기록에 남은 방송 주파수는 천문대의 기록과 이어진다.", "en": "The frequency in the subway log connects to the observatory's records."},
+			"stages": [
+				{"objectives": [{"id": "read", "type": "flag", "flag": "record:halden_log", "text": {"ko": "천문대 일지 찾기", "en": "Find the observatory journal"}}],
+					"onComplete": [{"do": "give_item", "item": "antiseptic", "count": "3"}, {"do": "set_flag", "flag": "last_broadcast"}]}
+			]
+		}
+	]
+}

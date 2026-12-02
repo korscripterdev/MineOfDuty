@@ -1,0 +1,142 @@
+{
+	"missions": [
+		{
+			"id": "m01_first_light", "kind": "MAIN", "autoStart": true,
+			"title": {"ko": "첫 햇살", "en": "First Light"},
+			"summary": {"ko": "비가 그친 아침, 그린하우스 헤이븐. 우리는 여섯 명뿐이다. 동료들과 이야기하고 보급품을 챙기자.", "en": "Morning at Greenhouse Haven after the rain. There are only six of us. Talk to the others and check the supplies."},
+			"onStart": [{"do": "subtitle", "speakerKo": "마태오", "speakerEn": "Ma Taeo", "ko": "일어났어? 불은 밤새 꺼지지 않았어. 오늘은 할 일이 많아.", "en": "You're up? The fire held all night. Lots to do today."}],
+			"stages": [
+				{"objectives": [
+					{"id": "talk", "type": "talk", "npc": "any", "text": {"ko": "동료와 이야기하기", "en": "Talk to a companion"}},
+					{"id": "stash", "type": "interact", "poi": "camp_stash", "text": {"ko": "캠프 보급함 확인하기", "en": "Check the camp stash"}}
+				], "onComplete": [{"do": "give_item", "item": "pulse_cell", "count": "24"}, {"do": "checkpoint"}]}
+			]
+		},
+		{
+			"id": "m02_signal", "kind": "MAIN", "autoStart": true, "requires": ["mission:m01_first_light"],
+			"title": {"ko": "빗속의 신호", "en": "Signals in the Rain"},
+			"summary": {"ko": "고장 난 줄 알았던 무전기가 규칙적인 신호를 잡았다. 동쪽의 헬릭스 연구소에서 오는 것 같다. 우리가 마지막 생존자가 아닐지도 모른다.", "en": "The radio we thought was dead caught a regular pulse. It seems to come from the Helix Institute to the east. We may not be the last ones after all."},
+			"onStart": [{"do": "subtitle", "speakerKo": "백시온", "speakerEn": "Baek Sion", "ko": "…이건 잡음이 아니야. 누군가 자동 송신기를 켜 뒀어. 헬릭스 연구소 쪽이야.", "en": "...That's not static. Someone left an automatic beacon running. It's from the Helix Institute."}],
+			"stages": [
+				{"objectives": [{"id": "reach", "type": "flag", "flag": "visited:helix_institute", "marker": "lab_entrance", "text": {"ko": "헬릭스 연구소로 가기", "en": "Travel to the Helix Institute"}}],
+					"onComplete": [{"do": "bark", "npc": "jia", "trigger": "m_lab_arrive"}, {"do": "checkpoint"}]}
+			]
+		},
+		{
+			"id": "m03_helix", "kind": "MAIN", "autoStart": true, "requires": ["mission:m02_signal"],
+			"title": {"ko": "헬릭스", "en": "Helix"},
+			"summary": {"ko": "연구소 안에는 연구 기록과 이상한 푸른 약물이 남아 있다. 감염을 되돌리는 치료제라는 기록이 있다.", "en": "The institute still holds research logs and a strange blue serum. The notes call it a cure that reverses the infection."},
+			"stages": [
+				{"objectives": [
+					{"id": "log", "type": "flag", "flag": "record:helix_log_01", "marker": "lab_record_1", "text": {"ko": "연구 기록 읽기", "en": "Read the research log"}},
+					{"id": "syringe", "type": "collect", "item": "cure_syringe", "marker": "lab_syringe_a", "text": {"ko": "치료 주사기 찾기", "en": "Find the cure syringes"}},
+					{"id": "log2", "type": "flag", "flag": "record:helix_log_02", "optional": true, "marker": "lab_record_2", "text": {"ko": "두 번째 기록 읽기", "en": "Read the second log"}}
+				], "onComplete": [
+					{"do": "infect", "npc": "dohyun", "amount": "0.3"},
+					{"do": "spawn_infected", "poi": "lab_outside_horde", "type": "runner", "count": "2"},
+					{"do": "notice", "ko": "도현이 물렸다! 치료 주사기를 사용하자.", "en": "Dohyun was bitten! Use a cure syringe.", "icon": "BIOHAZARD"}
+				]},
+				{"objectives": [{"id": "cure", "type": "cure", "npc": "dohyun", "text": {"ko": "도현을 치료하기", "en": "Cure Dohyun"}}],
+					"onComplete": [{"do": "bark", "npc": "dohyun", "trigger": "m_first_cure"}, {"do": "set_flag", "flag": "knows_cure"}, {"do": "checkpoint"}]},
+				{"objectives": [{"id": "terminal", "type": "flag", "flag": "record:helix_terminal", "marker": "lab_terminal_main", "text": {"ko": "로비 단말기 확인하기", "en": "Check the lobby terminal"}}],
+					"onComplete": [{"do": "give_item", "item": "helix_keycard", "count": "1"}]}
+			]
+		},
+		{
+			"id": "m04_subject_zero", "kind": "MAIN", "autoStart": true, "requires": ["mission:m03_helix"],
+			"title": {"ko": "피험자 제로", "en": "Subject Zero"},
+			"summary": {"ko": "출입 카드로 지하 기록 보관소에 내려갈 수 있다. 연구소가 감추던 진실이 그 아래에 있다.", "en": "The keycard opens the elevator to the underground archive. The truth the institute hid lies below."},
+			"stages": [
+				{"objectives": [{"id": "archive", "type": "flag", "flag": "record:helix_archive", "marker": "lab_elevator_up", "text": {"ko": "지하 기록 보관소의 기록 읽기", "en": "Read the archive record underground"}}],
+					"onComplete": [{"do": "set_flag", "flag": "knows_spire"}, {"do": "bark", "npc": "party", "trigger": "m_spire_reveal"}]},
+				{"objectives": [
+					{"id": "down", "type": "down", "npc": "any", "text": {"ko": "격리실의 감염자를 제압하기", "en": "Subdue the infected in the containment cell"}},
+					{"id": "cure", "type": "cure", "npc": "subject_zero", "text": {"ko": "피험자 제로 치료하기", "en": "Cure Subject Zero"}}
+				], "onComplete": [{"do": "set_flag", "flag": "subject_zero_cured"}, {"do": "checkpoint"}]}
+			]
+		},
+		{
+			"id": "m05_mercy", "kind": "MAIN", "autoStart": true, "requires": ["mission:m04_subject_zero"],
+			"title": {"ko": "자비", "en": "Mercy"},
+			"summary": {"ko": "감염자들은 괴물이 아니라 사람이었다. 거리의 감염자들을 쓰러뜨리고 치료해 다시 사람으로 돌려보내자.", "en": "The infected were people all along. Bring down the infected in the streets and cure them back to themselves."},
+			"onStart": [{"do": "give_npc_syringes", "count": "2"}],
+			"stages": [
+				{"objectives": [{"id": "cure3", "type": "cure", "npc": "stranger", "count": 3, "text": {"ko": "감염자 세 명을 치료하기", "en": "Cure three infected people"}}],
+					"onComplete": [{"do": "bark", "npc": "party", "trigger": "m_mercy_done"}, {"do": "checkpoint"}]}
+			]
+		},
+		{
+			"id": "m06_meadowlight", "kind": "MAIN", "autoStart": true, "requires": ["mission:m05_mercy"],
+			"title": {"ko": "메도라이트", "en": "Meadowlight"},
+			"summary": {"ko": "치료한 사람 중 한 명이 동쪽 들판에 다른 생존자 마을이 있다고 말했다.", "en": "One of the people we cured says there is another settlement in the eastern fields."},
+			"stages": [
+				{"objectives": [{"id": "reach", "type": "flag", "flag": "visited:eastern_fields", "marker": "farm_center", "text": {"ko": "동쪽 들판으로 가기", "en": "Go to the eastern fields"}}]},
+				{"objectives": [{"id": "talk", "type": "talk", "npc": "meadow_0", "text": {"ko": "메도라이트 사람들과 이야기하기", "en": "Talk to the people of Meadowlight"}}],
+					"onComplete": [{"do": "community_trust", "community": "meadowlight", "amount": "0.25"}, {"do": "set_flag", "flag": "met_meadowlight"}, {"do": "checkpoint"}]}
+			]
+		},
+		{
+			"id": "m07_conductor", "kind": "MAIN", "autoStart": true, "requires": ["mission:m06_meadowlight"],
+			"title": {"ko": "나인폴드", "en": "Ninefold"},
+			"summary": {"ko": "탑으로 가는 길은 보랏빛 장벽에 막혀 있다. 기록에 따르면 장벽을 열 유물 중 하나가 나인폴드 발전소에 있다.", "en": "A violet barrier seals the way to the Spire. The archive says one of the relics that open it is at Ninefold Power Station."},
+			"stages": [
+				{"objectives": [
+					{"id": "reach", "type": "flag", "flag": "visited:ninefold_station", "marker": "station_gate", "text": {"ko": "나인폴드 발전소로 가기", "en": "Go to Ninefold Power Station"}}
+				]},
+				{"objectives": [
+					{"id": "boss", "type": "defeat", "boss": "conductor", "marker": "conductor_arena", "text": {"ko": "컨덕터를 쓰러뜨리기 (철탑 과부하)", "en": "Defeat the Conductor (overload the pylons)"}},
+					{"id": "log", "type": "flag", "flag": "record:ninefold_log", "optional": true, "marker": "station_record", "text": {"ko": "발전소 기록 읽기", "en": "Read the station log"}}
+				], "onComplete": [{"do": "checkpoint"}]}
+			]
+		},
+		{
+			"id": "m08_matriarch", "kind": "MAIN", "autoStart": true, "requires": ["mission:m07_conductor"],
+			"title": {"ko": "루멘 선", "en": "The Lumen Line"},
+			"summary": {"ko": "침수된 지하철역 깊은 곳에서 무언가가 노래한다. 두 번째 유물이 그곳에 있다.", "en": "Something sings deep in the flooded subway. The second relic lies there."},
+			"stages": [
+				{"objectives": [{"id": "boss", "type": "defeat", "boss": "matriarch", "marker": "subway_stairs_down", "text": {"ko": "종을 울려 모체를 끌어내고 쓰러뜨리기", "en": "Ring the bells to lure the Matriarch, then defeat her"}}],
+					"onComplete": [{"do": "checkpoint"}]}
+			]
+		},
+		{
+			"id": "m09_astronomer", "kind": "MAIN", "autoStart": true, "requires": ["mission:m08_matriarch"],
+			"title": {"ko": "할덴 천문대", "en": "Halden Observatory"},
+			"summary": {"ko": "눈 덮인 능선 위의 천문대. 마지막 유물과 탑에 대한 가장 오래된 관측 기록이 있다.", "en": "The observatory on the snowy ridge holds the last relic and the oldest observations of the Spire."},
+			"stages": [
+				{"objectives": [{"id": "term", "type": "flag", "flag": "record:halden_terminal", "marker": "observatory_terminal", "text": {"ko": "천문대 관측 기록 확인하기", "en": "Check the observatory terminal"}}]},
+				{"objectives": [{"id": "boss", "type": "defeat", "boss": "astronomer", "marker": "astronomer_arena", "text": {"ko": "거울을 맞춰 천문학자를 쓰러뜨리기", "en": "Align the mirrors and defeat the Astronomer"}}],
+					"onComplete": [{"do": "checkpoint"}]}
+			]
+		},
+		{
+			"id": "m10_long_road", "kind": "MAIN", "autoStart": true, "requires": ["mission:m09_astronomer"],
+			"title": {"ko": "북쪽으로 가는 먼 길", "en": "The Long Road North"},
+			"summary": {"ko": "세 개의 유물을 모았다. 무너진 고속도로 다리를 건너 탑으로 향하자.", "en": "We have all three relics. Cross the broken highway bridge and head for the Spire."},
+			"onStart": [{"do": "bark", "npc": "party", "trigger": "m_long_road"}],
+			"stages": [
+				{"objectives": [{"id": "bridge", "type": "flag", "flag": "visited:broken_crossing", "marker": "crossing_trigger", "text": {"ko": "무너진 다리 건너기", "en": "Cross the broken bridge"}}]},
+				{"objectives": [{"id": "spire", "type": "flag", "flag": "visited:the_spire", "marker": "spire_approach", "text": {"ko": "탑의 광장에 도착하기", "en": "Reach the plaza of the Spire"}}],
+					"onComplete": [{"do": "checkpoint"}]}
+			]
+		},
+		{
+			"id": "m11_warden", "kind": "MAIN", "autoStart": true, "requires": ["mission:m10_long_road"],
+			"title": {"ko": "워든", "en": "The Warden"},
+			"summary": {"ko": "탑의 발치에서 구슬의 감염이 자라난 수호자가 기다린다. 뿌리를 끊고 쓰러뜨려 원상복구 핵을 얻자.", "en": "At the foot of the Spire waits a guardian grown from the orb's infection. Sever its roots and take the Restoration Core."},
+			"stages": [
+				{"objectives": [{"id": "boss", "type": "defeat", "boss": "warden", "marker": "warden_arena", "text": {"ko": "워든을 쓰러뜨리기", "en": "Defeat the Warden"}}],
+					"onComplete": [{"do": "checkpoint"}, {"do": "bark", "npc": "party", "trigger": "m_warden_down"}]}
+			]
+		},
+		{
+			"id": "m12_restoration", "kind": "MAIN", "autoStart": true, "requires": ["mission:m11_warden"],
+			"title": {"ko": "원상복구", "en": "Restoration"},
+			"summary": {"ko": "승강기를 타고 탑 정상에 올라, 지구 유지 구슬에 원상복구 핵을 결합하자.", "en": "Ride the lift to the top of the Spire and join the Restoration Core with the Earth orb."},
+			"stages": [
+				{"objectives": [
+					{"id": "top", "type": "flag", "flag": "ending_complete", "marker": "earth_orb", "text": {"ko": "탑 정상의 구슬에 핵을 결합하기", "en": "Join the core with the orb at the top"}}
+				]}
+			]
+		}
+	]
+}
