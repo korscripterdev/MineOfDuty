@@ -1,0 +1,57 @@
+{
+	"surnames": [
+		{"ko": "김", "en": "Kim"}, {"ko": "이", "en": "Lee"}, {"ko": "박", "en": "Park"}, {"ko": "최", "en": "Choi"}, {"ko": "정", "en": "Jung"},
+		{"ko": "윤", "en": "Yoon"}, {"ko": "장", "en": "Jang"}, {"ko": "임", "en": "Lim"}, {"ko": "오", "en": "Oh"}, {"ko": "서", "en": "Seo"},
+		{"ko": "신", "en": "Shin"}, {"ko": "권", "en": "Kwon"}, {"ko": "황", "en": "Hwang"}, {"ko": "안", "en": "Ahn"}, {"ko": "송", "en": "Song"},
+		{"ko": "전", "en": "Jeon"}, {"ko": "홍", "en": "Hong"}, {"ko": "유", "en": "Yoo"}, {"ko": "고", "en": "Ko"}, {"ko": "문", "en": "Moon"},
+		{"ko": "양", "en": "Yang"}, {"ko": "손", "en": "Son"}, {"ko": "배", "en": "Bae"}, {"ko": "조", "en": "Jo"}, {"ko": "남궁", "en": "Namgoong"}
+	],
+	"given": [
+		{"ko": "하린", "en": "Harin"}, {"ko": "도윤", "en": "Doyun"}, {"ko": "서진", "en": "Seojin"}, {"ko": "민재", "en": "Minjae"}, {"ko": "지우", "en": "Jiwoo"},
+		{"ko": "예준", "en": "Yejun"}, {"ko": "수아", "en": "Sua"}, {"ko": "건우", "en": "Geonwoo"}, {"ko": "다온", "en": "Daon"}, {"ko": "현서", "en": "Hyunseo"},
+		{"ko": "은호", "en": "Eunho"}, {"ko": "나래", "en": "Narae"}, {"ko": "태린", "en": "Taerin"}, {"ko": "규민", "en": "Gyumin"}, {"ko": "소율", "en": "Soyul"},
+		{"ko": "재희", "en": "Jaehee"}, {"ko": "윤슬", "en": "Yunseul"}, {"ko": "한결", "en": "Hangyeol"}, {"ko": "보람", "en": "Boram"}, {"ko": "영훈", "en": "Younghoon"},
+		{"ko": "미경", "en": "Mikyung"}, {"ko": "석진", "en": "Seokjin"}, {"ko": "가온", "en": "Gaon"}, {"ko": "새봄", "en": "Saebom"}, {"ko": "로운", "en": "Roun"},
+		{"ko": "채원", "en": "Chaewon"}, {"ko": "동하", "en": "Dongha"}, {"ko": "여름", "en": "Yeoreum"}, {"ko": "이안", "en": "Ian"}, {"ko": "온유", "en": "Onyu"}
+	],
+	"occupations": [
+		{"key": "nurse", "ko": "간호사", "en": "nurse", "skill": "medic"},
+		{"key": "pharmacist", "ko": "약사", "en": "pharmacist", "skill": "medic"},
+		{"key": "electrician", "ko": "전기 기사", "en": "electrician", "skill": "engineer"},
+		{"key": "mechanic", "ko": "정비사", "en": "mechanic", "skill": "engineer"},
+		{"key": "chef", "ko": "요리사", "en": "chef", "skill": "cook"},
+		{"key": "baker", "ko": "제빵사", "en": "baker", "skill": "cook"},
+		{"key": "teacher", "ko": "교사", "en": "teacher", "skill": "researcher"},
+		{"key": "librarian", "ko": "사서", "en": "librarian", "skill": "researcher"},
+		{"key": "courier", "ko": "택배 기사", "en": "courier", "skill": "scout"},
+		{"key": "hiker_guide", "ko": "산악 가이드", "en": "mountain guide", "skill": "scout"},
+		{"key": "security", "ko": "경비원", "en": "security guard", "skill": "fighter"},
+		{"key": "athlete", "ko": "체육 코치", "en": "sports coach", "skill": "fighter"},
+		{"key": "farmer", "ko": "농부", "en": "farmer", "skill": "cook"},
+		{"key": "programmer", "ko": "개발자", "en": "programmer", "skill": "engineer"},
+		{"key": "student", "ko": "대학생", "en": "university student", "skill": "researcher"},
+		{"key": "musician", "ko": "거리 음악가", "en": "street musician", "skill": "scout"}
+	],
+	"hometowns": [
+		{"ko": "강변 아파트 단지", "en": "the riverside apartments"},
+		{"ko": "북쪽 항구 마을", "en": "a northern harbor town"},
+		{"ko": "산자락 작은 마을", "en": "a small village under the ridge"},
+		{"ko": "도심 원룸촌", "en": "the downtown studio blocks"},
+		{"ko": "동쪽 들판의 농가", "en": "a farmhouse in the eastern fields"},
+		{"ko": "섬마을", "en": "an island village"},
+		{"ko": "공업 단지 사택", "en": "the industrial district housing"},
+		{"ko": "오래된 시장 골목", "en": "the old market alleys"}
+	],
+	"lastMemories": [
+		{"ko": "마지막으로 기억나는 건 비 내리던 퇴근길이다.", "en": "The last thing they remember is a rainy commute home."},
+		{"ko": "가족에게 보내려던 문자를 끝내 보내지 못했다.", "en": "They never sent the message they were writing to family."},
+		{"ko": "병원 대기실에서 이름이 불리기를 기다리고 있었다.", "en": "They were waiting for their name to be called at a hospital."},
+		{"ko": "지하철 문이 닫히는 소리가 마지막 기억이다.", "en": "Their last memory is the sound of subway doors closing."},
+		{"ko": "보라색 안개가 창문을 타고 넘어오던 장면을 기억한다.", "en": "They remember violet fog creeping over the windowsill."},
+		{"ko": "누군가를 업고 계단을 오르던 중이었다.", "en": "They were carrying someone up a stairwell."},
+		{"ko": "라디오에서 '실내에 머무르라'는 방송이 반복되고 있었다.", "en": "The radio kept repeating: stay indoors."},
+		{"ko": "하늘이 이상한 색으로 물들던 저녁을 기억한다.", "en": "They remember an evening when the sky turned a strange color."}
+	],
+	"lifeGoals": ["find_family", "rebuild", "understand_infection", "protect_others", "see_the_sea", "grow_food", "be_free", "make_music"],
+	"tastes": ["rain", "music", "plants", "quiet", "machines", "books", "cooking", "stars", "animals", "coffee", "crowds", "darkness"]
+}

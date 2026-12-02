@@ -1,0 +1,94 @@
+{
+	"companions": [
+		{
+			"id": "seoyun",
+			"name": {"ko": "한서윤", "en": "Han Seoyun"},
+			"age": 31,
+			"occupation": "paramedic",
+			"backstory": {
+				"ko": "세인트 오로라 병원의 응급구조사였다. 마지막 밤, 구급차 안에서 끝까지 환자를 지키다 혼자 살아남았다. 사람을 살리는 일을 아직 포기하지 못했다.",
+				"en": "A paramedic at St. Aurora Hospital. On the last night she stayed with her patients in the ambulance and was the only one to walk away. She has not given up on saving people."
+			},
+			"personality": {"curiosity": 0.45, "caution": 0.8, "sociability": 0.5, "kindness": 0.9, "anxiety": 0.35, "bravery": 0.6, "humor": 0.3, "independence": 0.4,
+				"protect": 0.9, "knowledge": 0.5, "freedom": 0.3, "safety": 0.7, "community": 0.75},
+			"skills": {"medic": 0.95, "scout": 0.3, "engineer": 0.2, "fighter": 0.35, "cook": 0.4, "researcher": 0.5},
+			"likes": ["quiet", "coffee"], "dislikes": ["crowds"],
+			"look": {"skin": "E7C2A2", "hair": "1E1A18", "shirt": "3F5B6E", "pants": "2C3140", "shoes": "2A2522", "height": 1.66, "longHair": true},
+			"voicePitch": 1.12,
+			"lifeGoal": "protect_others",
+			"personalMission": "side_seoyun_aurora"
+		},
+		{
+			"id": "dohyun",
+			"name": {"ko": "강도현", "en": "Kang Dohyun"},
+			"age": 23,
+			"occupation": "courier",
+			"backstory": {
+				"ko": "오토바이 퀵서비스 기사였다. 도시의 골목을 누구보다 잘 안다. 겁이 없다기보다 멈추는 법을 모른다. 동료들을 웃게 만드는 게 자기 몫이라고 믿는다.",
+				"en": "A motorcycle courier who knows every alley in the city. Not fearless so much as unable to stop moving. Believes keeping everyone laughing is his job."
+			},
+			"personality": {"curiosity": 0.7, "caution": 0.15, "sociability": 0.9, "kindness": 0.65, "anxiety": 0.3, "bravery": 0.85, "humor": 0.95, "independence": 0.55,
+				"protect": 0.6, "knowledge": 0.3, "freedom": 0.85, "safety": 0.2, "community": 0.6},
+			"skills": {"medic": 0.2, "scout": 0.95, "engineer": 0.35, "fighter": 0.55, "cook": 0.3, "researcher": 0.2},
+			"likes": ["music", "crowds"], "dislikes": ["quiet"],
+			"look": {"skin": "D4A985", "hair": "4A3426", "shirt": "A7442F", "pants": "2A2A2A", "shoes": "5A4A3A", "height": 1.78, "longHair": false},
+			"voicePitch": 1.0,
+			"lifeGoal": "be_free",
+			"personalMission": "side_dohyun_crossing"
+		},
+		{
+			"id": "jia",
+			"name": {"ko": "류지아", "en": "Ryu Jia"},
+			"age": 27,
+			"occupation": "ecologist",
+			"backstory": {
+				"ko": "생태학 대학원생. 도시가 숲으로 변해 가는 모습을 노트에 기록한다. 감염이 사람만이 아니라 지구 전체의 리듬을 바꾸고 있다고 처음 의심한 사람이다.",
+				"en": "An ecology graduate student who records the city turning into forest in her notebooks. She was the first to suspect the infection is changing the rhythm of the whole planet, not just people."
+			},
+			"personality": {"curiosity": 0.95, "caution": 0.45, "sociability": 0.45, "kindness": 0.7, "anxiety": 0.5, "bravery": 0.45, "humor": 0.5, "independence": 0.6,
+				"protect": 0.5, "knowledge": 0.95, "freedom": 0.5, "safety": 0.45, "community": 0.5},
+			"skills": {"medic": 0.4, "scout": 0.5, "engineer": 0.3, "fighter": 0.2, "cook": 0.45, "researcher": 0.95},
+			"likes": ["plants", "stars"], "dislikes": ["darkness"],
+			"look": {"skin": "F1D3BC", "hair": "6B4A31", "shirt": "4E5D47", "pants": "4D4438", "shoes": "2A2522", "height": 1.62, "longHair": true},
+			"voicePitch": 1.18,
+			"lifeGoal": "understand_infection",
+			"personalMission": "side_jia_seeds"
+		},
+		{
+			"id": "taeo",
+			"name": {"ko": "마태오", "en": "Ma Taeo"},
+			"age": 42,
+			"occupation": "firefighter",
+			"backstory": {
+				"ko": "소방관이었다. 불길 속으로 들어가는 것보다 사람을 두고 나오는 게 더 힘들다고 말한다. 무뚝뚝하지만 모닥불 당번은 한 번도 빼먹은 적이 없다.",
+				"en": "A former firefighter. He says walking out without someone is harder than walking into a fire. Gruff, but he has never once missed his turn keeping the campfire alive."
+			},
+			"personality": {"curiosity": 0.35, "caution": 0.55, "sociability": 0.55, "kindness": 0.85, "anxiety": 0.2, "bravery": 0.95, "humor": 0.4, "independence": 0.3,
+				"protect": 0.98, "knowledge": 0.3, "freedom": 0.35, "safety": 0.5, "community": 0.9},
+			"skills": {"medic": 0.5, "scout": 0.4, "engineer": 0.45, "fighter": 0.9, "cook": 0.6, "researcher": 0.2},
+			"likes": ["cooking", "animals"], "dislikes": ["darkness"],
+			"look": {"skin": "A77A58", "hair": "2B2421", "shirt": "8A6B3A", "pants": "3A3F44", "shoes": "2A2522", "height": 1.86, "longHair": false},
+			"voicePitch": 0.82,
+			"lifeGoal": "protect_others",
+			"personalMission": "side_taeo_stranded"
+		},
+		{
+			"id": "sion",
+			"name": {"ko": "백시온", "en": "Baek Sion"},
+			"age": 35,
+			"occupation": "electrician",
+			"backstory": {
+				"ko": "발전소 협력업체의 전기 기술자였다. 말수가 적고 혼자 움직이는 걸 좋아한다. 나인폴드 발전소에서 그날 무슨 일이 있었는지 알고 있지만 아직 아무에게도 말하지 않았다.",
+				"en": "A contract electrician for the power station. Quiet, prefers to work alone. He knows what happened at Ninefold Station that day but has told no one yet."
+			},
+			"personality": {"curiosity": 0.55, "caution": 0.75, "sociability": 0.2, "kindness": 0.55, "anxiety": 0.55, "bravery": 0.5, "humor": 0.25, "independence": 0.92,
+				"protect": 0.45, "knowledge": 0.7, "freedom": 0.8, "safety": 0.6, "community": 0.35},
+			"skills": {"medic": 0.25, "scout": 0.45, "engineer": 0.95, "fighter": 0.4, "cook": 0.35, "researcher": 0.6},
+			"likes": ["machines", "quiet"], "dislikes": ["crowds"],
+			"look": {"skin": "C69C7E", "hair": "3B2E2A", "shirt": "2F3B3A", "pants": "55503F", "shoes": "5A4A3A", "height": 1.75, "longHair": false},
+			"voicePitch": 0.92,
+			"lifeGoal": "rebuild",
+			"personalMission": "side_sion_mast"
+		}
+	]
+}
