@@ -316,27 +316,84 @@ public final class SelfTestScenarios {
 				.seconds(5)
 				.screenshot("12-st-aurora");
 
-		// ------------------------------------------------------------ boss: the Conductor (pylon mechanic)
-		t.run("enter the Ninefold arena", e -> teleport(e, "conductor_arena", 0, 18))
-				.waitFor("conductor activates", () -> boss(engine, "conductor") != null && boss(engine, "conductor").state == BossEncounter.State.ACTIVE, 20)
+		// ------------------------------------------------------------ bosses, fought through the real controls
+		// The player aims with the camera and holds the bound fire button; bells and mirrors are used
+		// through the normal interaction search. Only aiming and teleporting between spots are scripted.
+		t.run("ammunition for four boss fights", e -> e.session().giveItem("pulse_cell", 400))
+				.run("enter the Ninefold arena", e -> teleport(e, "conductor_arena", 0, 18))
+				.waitFor("conductor activates", () -> active(engine, "conductor"), 20)
 				.seconds(2)
 				.screenshot("13-boss-conductor")
 				.expect("boss music during the fight", () -> "music_boss".equals(engine.gameAudio().musicState()))
 				.expect("the conductor's pylons hum", () -> voices(engine, "pylon_hum") > 0)
-				.repeatUntil("defeat the conductor by its mechanic", SelfTestScenarios::fightBoss,
-						() -> boss(engine, "conductor") != null && boss(engine, "conductor").state == BossEncounter.State.DEFEATED, 90)
-				.expect("conductor defeated through pylons and shots", () -> boss(engine, "conductor").state == BossEncounter.State.DEFEATED)
+				.run("hold fire", e -> fire(e, true))
+				.repeatUntil("defeat the conductor: break the pylons, then shoot it", e -> shootDevicesThenBoss(e, "conductor"), () -> defeated(engine, "conductor"), 120)
+				.run("release fire", e -> fire(e, false))
+				.expect("conductor defeated", () -> defeated(engine, "conductor"))
 				.expect("boss defeat event reached the mission system", () -> st.bossesDown.contains("conductor"))
-				.expect("conductor flag set", () -> engine.session().flag("conductor_defeated"));
+				.expect("conductor drops the resonance core", () -> engine.session().player().inventory.has("resonance_core", 1))
 
-		// ------------------------------------------------------------ ending
-		t.run("go to the Earth orb", e -> {
-					teleport(e, "earth_orb", 0, 10);
-					e.session().giveItem("restoration_core", 1);
+				.run("go down to the flooded platform", e -> standBy(e, boss(e, "matriarch").devices.get(0).position, -1.6f))
+				.waitFor("matriarch activates", () -> active(engine, "matriarch"), 20)
+				.seconds(2)
+				.screenshot("13b-boss-matriarch")
+				.run("hold fire", e -> fire(e, true))
+				.repeatUntil("defeat the matriarch: ring a bell, shoot her while she surfaces", SelfTestScenarios::fightMatriarch, () -> defeated(engine, "matriarch"), 200)
+				.run("release fire", e -> fire(e, false))
+				.expect("matriarch defeated", () -> defeated(engine, "matriarch"))
+				.expect("matriarch drops the tide pearl", () -> engine.session().player().inventory.has("tide_pearl", 1))
+
+				.run("climb to the observatory", e -> standBy(e, boss(e, "astronomer").devices.get(0).position, -2.2f))
+				.waitFor("astronomer activates", () -> active(engine, "astronomer"), 20)
+				.seconds(2)
+				.screenshot("13c-boss-astronomer")
+				.run("hold fire", e -> fire(e, true))
+				.repeatUntil("defeat the astronomer: align the mirrors, shoot while the armor burns", SelfTestScenarios::fightAstronomer, () -> defeated(engine, "astronomer"), 200)
+				.run("release fire", e -> fire(e, false))
+				.expect("astronomer defeated", () -> defeated(engine, "astronomer"))
+				.expect("astronomer drops the star lens", () -> engine.session().player().inventory.has("star_lens", 1))
+
+				.run("restock ammunition", e -> e.session().giveItem("pulse_cell", 300))
+				.run("approach the Spire", e -> teleport(e, "warden_arena", 0, 30))
+				.waitFor("warden activates once the three relics are held", () -> active(engine, "warden"), 20)
+				.seconds(2)
+				.screenshot("13d-boss-warden")
+				.run("hold fire", e -> fire(e, true))
+				.repeatUntil("defeat the warden: sever the roots, then shoot it", e -> shootDevicesThenBoss(e, "warden"), () -> defeated(engine, "warden"), 240)
+				.run("release fire", e -> fire(e, false))
+				.expect("warden defeated", () -> defeated(engine, "warden"), () -> {
+					BossEncounter b = boss(engine, "warden");
+					long alive = b.devices.stream().filter(d -> d.active).count();
+					var p = engine.session().player();
+					return String.format(java.util.Locale.ROOT, "phase=%d roots=%d hp=%.2f vulnerable=%b ammo=%d+%d", b.phase, alive, b.health, b.vulnerable, p.magazine,
+							p.inventory.count("pulse_cell"));
 				})
-				.seconds(4)
+				.expect("warden drops the restoration core", () -> engine.session().player().inventory.has("restoration_core", 1))
+				.expect("all four boss defeats reached the mission system", () -> st.bossesDown.containsAll(java.util.List.of("conductor", "matriarch", "astronomer", "warden")));
+
+		// ------------------------------------------------------------ ending, through the lift and the orb
+		t.run("walk up to the Spire lift", e -> standBy(e, e.world().poi("spire_lift").position, 0f))
+				.frames(5)
+				.expect("the lift is usable after the warden falls", () -> {
+					var it = engine.session().findInteraction();
+					return it != null && it.kind() == team.korscripterdev.mineofduty.gameplay.Interaction.Kind.ELEVATOR && it.enabled();
+				})
+				.run("ride the lift", e -> e.session().interact(e.session().findInteraction()))
+				.frames(5)
+				.expect("the lift carries the player to the top", () -> engine.session().player().position().distance(engine.world().poi("spire_top").position) < 4f)
+				.run("walk under the Earth orb and look up", e -> {
+					Vec3 orb = e.world().poi("earth_orb").position, floor = e.world().poi("spire_top").position;
+					e.session().player().controller.teleport(orb.x, floor.y + 0.2f, orb.z + 3f);
+					e.session().player().prevPosition.set(e.session().player().controller.position);
+					aim(e, orb);
+				})
+				.seconds(3)
 				.screenshot("14-spire-orb")
-				.run("start the ending", e -> e.session().startEnding())
+				.expect("the orb accepts the restoration core", () -> {
+					var it = engine.session().findInteraction();
+					return it != null && it.kind() == team.korscripterdev.mineofduty.gameplay.Interaction.Kind.ORB && it.enabled();
+				})
+				.run("insert the restoration core", e -> e.session().interact(e.session().findInteraction()))
 				.expect("ending sequence running", () -> engine.session().endingActive())
 				.seconds(8)
 				.screenshot("15-ending-orb")
@@ -402,23 +459,94 @@ public final class SelfTestScenarios {
 	}
 
 	/** Uses the boss's own shot handling: devices first, then the boss while it is exposed. */
-	private static void fightBoss(GameEngine e) {
-		keepAlive(e);
-		BossEncounter b = boss(e, "conductor");
-		if (b == null || b.state != BossEncounter.State.ACTIVE) return;
+	private static boolean active(GameEngine e, String id) {
+		BossEncounter b = boss(e, id);
+		return b != null && b.state == BossEncounter.State.ACTIVE;
+	}
+
+	private static boolean defeated(GameEngine e, String id) {
+		BossEncounter b = boss(e, id);
+		return b != null && b.state == BossEncounter.State.DEFEATED;
+	}
+
+	private static void fire(GameEngine e, boolean down) {
+		e.input().inject(new InputSystem.Event(InputSystem.Type.BUTTON, GLFW.GLFW_MOUSE_BUTTON_LEFT, 0, down ? GLFW.GLFW_PRESS : GLFW.GLFW_RELEASE, 0, 0, 0, 0));
+	}
+
+	/** Points the player's view (and so the weapon) at a world position. */
+	private static void aim(GameEngine e, Vec3 target) {
 		GameSession s = e.session();
+		Vec3 eye = s.player().eyePosition(new Vec3());
+		float dx = target.x - eye.x, dy = target.y - eye.y, dz = target.z - eye.z;
+		float yaw = (float) Math.atan2(-dx, -dz), pitch = (float) Math.atan2(dy, Math.sqrt(dx * dx + dz * dz));
+		s.player().yaw = yaw;
+		s.player().pitch = pitch;
+		s.input().lookYaw = yaw;
+		s.input().lookPitch = pitch;
+	}
+
+	/** Stands the player 1.5 m in front of a point (feet {@code dy} below it) and looks at it. */
+	private static void standBy(GameEngine e, Vec3 p, float dy) {
+		GameSession s = e.session();
+		s.player().controller.teleport(p.x, p.y + dy + 0.3f, p.z + 1.5f);
+		s.player().prevPosition.set(s.player().controller.position);
+		aim(e, p);
+	}
+
+	private static Vec3 bossTarget(BossEncounter b) {
+		return new Vec3(b.position.x, b.position.y + 1.7f, b.position.z);
+	}
+
+	/** Conductor and Warden: shoot the live devices first, then the exposed boss. */
+	private static void shootDevicesThenBoss(GameEngine e, String id) {
+		BossEncounter b = boss(e, id);
+		if (b == null || b.state != BossEncounter.State.ACTIVE) return;
 		if (!b.vulnerable) {
 			for (BossEncounter.Device d : b.devices) {
-				if (!d.active) continue;
-				Vec3 from = new Vec3(d.position.x, d.position.y + 2f, d.position.z + 6f);
-				Vec3 dir = new Vec3(d.position.x - from.x, d.position.y - from.y, d.position.z - from.z).normalize();
-				b.shot(s, from, dir, 20f);
-				return;
+				if (d.active) {
+					aim(e, d.position);
+					return;
+				}
 			}
-		} else {
-			Vec3 target = new Vec3(b.position.x, b.position.y + 1.7f, b.position.z);
-			Vec3 from = new Vec3(target.x, target.y, target.z + 8f);
-			b.shot(s, from, new Vec3(0, 0, -1), 20f);
+		}
+		aim(e, bossTarget(b));
+	}
+
+	/** Ring a cooled-down bell through the interaction search, then shoot her while she surfaces. */
+	private static void fightMatriarch(GameEngine e) {
+		BossEncounter b = boss(e, "matriarch");
+		if (b == null || b.state != BossEncounter.State.ACTIVE) return;
+		if (b.vulnerable) {
+			aim(e, bossTarget(b));
+			return;
+		}
+		GameSession s = e.session();
+		for (BossEncounter.Device d : b.devices) {
+			if (d.charge > 0) continue;
+			standBy(e, d.position, -1.6f);
+			var it = s.findInteraction();
+			if (it != null && it.kind() == team.korscripterdev.mineofduty.gameplay.Interaction.Kind.BELL && it.enabled()) s.interact(it);
+			return;
 		}
 	}
+
+	/** Turn wrong mirrors one step at a time through the interaction search, then shoot while burning. */
+	private static void fightAstronomer(GameEngine e) {
+		BossEncounter b = boss(e, "astronomer");
+		if (!(b instanceof team.korscripterdev.mineofduty.boss.AstronomerBoss a) || b.state != BossEncounter.State.ACTIVE) return;
+		if (b.vulnerable) {
+			aim(e, bossTarget(b));
+			return;
+		}
+		GameSession s = e.session();
+		for (int i = 0; i < b.devices.size(); i++) {
+			if (a.mirrorCorrect(i)) continue;
+			BossEncounter.Device d = b.devices.get(i);
+			standBy(e, d.position, -2.2f);
+			var it = s.findInteraction();
+			if (it != null && it.kind() == team.korscripterdev.mineofduty.gameplay.Interaction.Kind.MIRROR && it.targetId().endsWith("|" + d.id)) s.interact(it);
+			return;
+		}
+	}
+
 }
