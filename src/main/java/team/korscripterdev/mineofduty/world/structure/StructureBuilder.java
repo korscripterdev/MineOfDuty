@@ -519,7 +519,8 @@ public final class StructureBuilder {
 		PointLight orbLight = sink.light(cx, base + 431f, cz, 0xB04CFF, 400f, 60f);
 		orbLight.flicker = 0f;
 		orbLight.tag = "orb";
-		sink.poi("earth_orb", PointOfInterest.Type.ORB, cx, base + 431f, cz, 0);
+		// the orb (radius 4) floats 3 m above the platform: reach is measured to its centre
+		sink.poi("earth_orb", PointOfInterest.Type.ORB, cx, base + 431f, cz, 0).with("reach", "5");
 		sink.poi("spire_top", PointOfInterest.Type.ELEVATOR, cx, base + 424f, cz + 9, 0).with("target", "spire_lift").with("label", "lift.down");
 		// approach plaza and the Warden's arena
 		float pz = -2470;

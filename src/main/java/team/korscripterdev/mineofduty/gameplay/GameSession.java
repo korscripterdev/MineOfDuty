@@ -1039,7 +1039,9 @@ public final class GameSession implements AiContext, BossHost, MissionEngine.Act
 			bestScore = s;
 		}
 		for (PointOfInterest poi : world.allPois().values()) {
-			if (poi.position.distance(eye) > 4f) continue;
+			// large objects (the orb hangs above the platform) declare extra reach measured from their centre
+			float reach = poi.getFloat("reach", 0f);
+			if (poi.position.distance(eye) > 4f + reach) continue;
 			Interaction.Kind kind;
 			String label;
 			boolean enabled = true;
@@ -1090,7 +1092,7 @@ public final class GameSession implements AiContext, BossHost, MissionEngine.Act
 					continue;
 				}
 			}
-			float s = score(eye, look, poi.position, 3.4f) + 0.05f;
+			float s = score(eye, look, poi.position, 3.4f + reach) + 0.05f;
 			if (s > bestScore) {
 				bestScore = s;
 				best = new Interaction(kind, poi.id, poi.position, label, "", enabled, reason);
