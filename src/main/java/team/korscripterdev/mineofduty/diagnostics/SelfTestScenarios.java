@@ -37,6 +37,7 @@ public final class SelfTestScenarios {
 	private static final class State {
 		Vec3 start = new Vec3();
 		Npc companion;
+		float musicOffset;
 		Npc patient;
 		Npc stranger;
 		String strangerId;
@@ -55,6 +56,22 @@ public final class SelfTestScenarios {
 				.frames(90)
 				.expect("custom main menu replaces vanilla title screen", () -> engine.screens().top() instanceof MainMenuScreen)
 				.screenshot("01-main-menu");
+
+		// ------------------------------------------------------------ audio on the real OpenAL device
+		t.expect("audio device and sound bank ready", () -> engine.audio().available() && engine.audio().bank().all().size() > 90)
+				.waitFor("menu music", () -> "music_menu".equals(engine.gameAudio().musicState()), 10)
+				.expect("menu music is playing", () -> engine.audio().isPlaying(engine.gameAudio().music()))
+				.run("note music position", e -> st.musicOffset = e.audio().offsetSeconds(e.gameAudio().music()))
+				.seconds(1.5f)
+				.expect("music playback advances in OpenAL", () -> engine.audio().offsetSeconds(engine.gameAudio().music()) > st.musicOffset + 0.8f)
+				.run("press a menu button sound", e -> e.gameAudio().click())
+				.expect("UI click plays", () -> voices(engine, "ui_click") > 0)
+				.run("audio device goes away", GameEngine::onAudioContextLost)
+				.expect("audio releases its sources and buffers on device loss", () -> !engine.audio().available() && engine.audio().sourcesInUse() == 0
+						&& engine.audio().buffersUploaded() == 0)
+				.run("audio device returns", GameEngine::onAudioContextCreated)
+				.frames(5)
+				.expect("audio recovers and the music restarts", () -> engine.audio().available() && engine.audio().isPlaying(engine.gameAudio().music()));
 
 		// ------------------------------------------------------------ settings and Hangul input
 		t.run("open settings", e -> e.screens().push(new SettingsScreen()))
@@ -147,6 +164,13 @@ public final class SelfTestScenarios {
 				.expect("five original companions in the party", () -> companions(engine).size() == 5)
 				.expect("first main mission is active", () -> engine.session().missions().isActive("m01_first_light"))
 				.expect("player starts armed", () -> engine.session().player().hasWeapon())
+				.expect("daytime exploration music", () -> "music_day".equals(engine.gameAudio().musicState()), () -> "music=" + engine.gameAudio().musicState()
+						+ " hour=" + engine.world().timeOfDay())
+				.expect("ambience loops play at the camp", () -> engine.gameAudio().loops().values().stream().anyMatch(v -> engine.audio().isPlaying(v)))
+				.run("press fire", e -> e.input().inject(new InputSystem.Event(InputSystem.Type.BUTTON, GLFW.GLFW_MOUSE_BUTTON_LEFT, 0, GLFW.GLFW_PRESS, 0, 0, 0, 0)))
+				.frames(4)
+				.run("release fire", e -> e.input().inject(new InputSystem.Event(InputSystem.Type.BUTTON, GLFW.GLFW_MOUSE_BUTTON_LEFT, 0, GLFW.GLFW_RELEASE, 0, 0, 0, 0)))
+				.expect("firing the carbine plays a pulse shot", () -> voices(engine, "shot") > 0)
 				.screenshot("03-camp-start");
 
 		// ------------------------------------------------------------ movement through real key events
@@ -297,6 +321,8 @@ public final class SelfTestScenarios {
 				.waitFor("conductor activates", () -> boss(engine, "conductor") != null && boss(engine, "conductor").state == BossEncounter.State.ACTIVE, 20)
 				.seconds(2)
 				.screenshot("13-boss-conductor")
+				.expect("boss music during the fight", () -> "music_boss".equals(engine.gameAudio().musicState()))
+				.expect("the conductor's pylons hum", () -> voices(engine, "pylon_hum") > 0)
 				.repeatUntil("defeat the conductor by its mechanic", SelfTestScenarios::fightBoss,
 						() -> boss(engine, "conductor") != null && boss(engine, "conductor").state == BossEncounter.State.DEFEATED, 90)
 				.expect("conductor defeated through pylons and shots", () -> boss(engine, "conductor").state == BossEncounter.State.DEFEATED)
@@ -316,6 +342,8 @@ public final class SelfTestScenarios {
 				.screenshot("15-ending-orb")
 				.seconds(14)
 				.screenshot("16-ending-wave")
+				.expect("ending music plays", () -> "music_ending".equals(engine.gameAudio().musicState()))
+				.expect("the restoration swell plays with the wave", () -> voices(engine, "restoration") > 0)
 				.seconds(12)
 				.screenshot("17-ending-restored")
 				.waitFor("ending finishes", () -> engine.session() != null && !engine.session().endingActive(), 90)
@@ -337,6 +365,10 @@ public final class SelfTestScenarios {
 		List<Npc> out = new ArrayList<>();
 		for (Npc n : e.session().npcs()) if (n.isCompanion()) out.add(n);
 		return out;
+	}
+
+	private static long voices(GameEngine e, String sound) {
+		return e.audio().voices().stream().filter(v -> v.name().startsWith(sound + "#")).count();
 	}
 
 	private static void key(GameEngine e, int key, int action) {

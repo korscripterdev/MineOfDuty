@@ -159,6 +159,24 @@ public final class SelfTestDriver {
 		return this;
 	}
 
+	/** Like {@link #expect} but records {@code detail} (e.g. the actual value) with the result. */
+	public SelfTestDriver expect(String name, BooleanSupplier cond, java.util.function.Supplier<String> detail) {
+		steps.add(e -> {
+			boolean ok;
+			String d;
+			try {
+				ok = cond.getAsBoolean();
+				d = detail.get();
+			} catch (Throwable t) {
+				ok = false;
+				d = CrashHandler.summary(t);
+			}
+			check(name, ok, d);
+			return true;
+		});
+		return this;
+	}
+
 	public SelfTestDriver screenshot(String name) {
 		steps.add(e -> {
 			pendingShot = name;
