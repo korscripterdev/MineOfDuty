@@ -49,6 +49,11 @@ public final class EndingSequence {
 				.at(76f, () -> done = true);
 	}
 
+	/** Seconds since the ending began. */
+	public float time() {
+		return time;
+	}
+
 	public CinematicPlayer cinematic() {
 		return cinematic;
 	}

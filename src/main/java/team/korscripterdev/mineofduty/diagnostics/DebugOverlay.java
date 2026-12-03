@@ -65,6 +65,10 @@ public final class DebugOverlay {
 		}
 		if (engine.renderer() != null) {
 			RenderStats s = engine.renderer().stats();
+			var au = engine.audio();
+			left.add(String.format(Locale.ROOT, "Audio %s  sources %d/%d  buffers %d (%.1f MB)  dropped %d  music %s", au.disabled() ? "disabled" : (au.available() ? "on" : "no device"),
+					au.sourcesInUse(), au.sourcesTotal(), au.buffersUploaded(), au.bufferBytes() / 1048576.0, au.dropped(),
+					engine.gameAudio() == null ? "-" : engine.gameAudio().musicState()));
 			left.add(String.format(Locale.ROOT, "Render %dx%d  draws %d  tris %,d  verts %,d  instances %d", s.width, s.height, s.drawCalls, s.triangles, s.vertices, s.instancesDrawn));
 			left.add(String.format(Locale.ROOT, "Visible %d  culled %d  lights %d  particles %d", s.visibleObjects, s.culledObjects, s.activeLights, s.particles));
 			StringBuilder passes = new StringBuilder("GPU ms:");

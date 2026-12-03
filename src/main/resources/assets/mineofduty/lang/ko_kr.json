@@ -540,5 +540,7 @@
 	"maps.delete_title": "맵 삭제",
 	"maps.delete_body": "'{0}' 맵을 삭제할까요? 되돌릴 수 없습니다.",
 	"pause.restart_map": "맵 다시 시작",
-	"pause.return_editor": "편집기로 돌아가기"
+	"pause.return_editor": "편집기로 돌아가기",
+	"loading.audio": "소리 합성 중",
+	"loading.audio_ready": "소리 준비"
 }

@@ -92,6 +92,7 @@ public final class InfectedBrain {
 			if (t instanceof Player) {
 				b.ctx().hurtPlayer(damage, s.infectedType.biteInfection, s);
 			} else if (t instanceof Npc victim) {
+				b.ctx().events().post(GameEvents.Sound.at("bite", victim.position().copy().add(0, 1.4f, 0), 0.9f));
 				victim.health = Math.max(0, victim.health - damage);
 				victim.animator.triggerHit();
 				victim.stress = Math.min(1f, victim.stress + 0.3f);

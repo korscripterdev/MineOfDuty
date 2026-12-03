@@ -540,5 +540,7 @@
 	"maps.delete_title": "Delete map",
 	"maps.delete_body": "Delete '{0}'? This cannot be undone.",
 	"pause.restart_map": "Restart map",
-	"pause.return_editor": "Return to editor"
+	"pause.return_editor": "Return to editor",
+	"loading.audio": "Synthesizing sounds",
+	"loading.audio_ready": "Preparing audio"
 }

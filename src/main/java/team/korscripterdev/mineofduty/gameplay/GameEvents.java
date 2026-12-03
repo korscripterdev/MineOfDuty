@@ -87,6 +87,17 @@ public final class GameEvents {
 	public record PlaceDiscovered(String region) {
 	}
 
+	/** A one-shot sound for the audio director; {@code positional} false plays it at the listener. */
+	public record Sound(String name, float x, float y, float z, float volume, float pitch, boolean positional) {
+		public static Sound at(String name, team.korscripterdev.mineofduty.math.Vec3 p, float volume) {
+			return new Sound(name, p.x, p.y, p.z, volume, 1f, true);
+		}
+
+		public static Sound local(String name, float volume) {
+			return new Sound(name, 0, 0, 0, volume, 1f, false);
+		}
+	}
+
 	public record EndingStarted() {
 	}
 

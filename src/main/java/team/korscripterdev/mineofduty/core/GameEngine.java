@@ -103,6 +103,9 @@ public final class GameEngine {
 	private final DebugOverlay debugOverlay = new DebugOverlay(this);
 	private final ChatLog chatLog = new ChatLog();
 	private final ConsoleCommands console = new ConsoleCommands();
+	private final team.korscripterdev.mineofduty.audio.AudioEngine audio = new team.korscripterdev.mineofduty.audio.AudioEngine();
+	private team.korscripterdev.mineofduty.audio.GameAudio gameAudio;
+	private java.util.concurrent.CompletableFuture<team.korscripterdev.mineofduty.audio.SoundBank> soundBankJob;
 	private final WorldMapImage mapImage = new WorldMapImage();
 
 	/** Moves the camera each frame (menu scene paths, player view, editor, cinematics). */
@@ -514,6 +517,14 @@ public final class GameEngine {
 
 	private void buildLoader() {
 		renderSettings = RenderSettings.from(settings(), safeMode());
+		// every sound is synthesized: start early on a worker so it overlaps the rest of loading
+		soundBankJob = java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+			long t0 = System.nanoTime();
+			team.korscripterdev.mineofduty.audio.SoundBank b = team.korscripterdev.mineofduty.audio.SoundBank.generate();
+			LOG.info("Synthesized {} sounds ({} MB) in {} ms", b.all().size(), b.bytes() / 1048576, (System.nanoTime() - t0) / 1_000_000);
+			return b;
+		});
+		if (team.korscripterdev.mineofduty.MineOfDuty.audioContextReady()) audio.contextCreated();
 		camera.far = Math.max(4500f, renderSettings.viewDistance * 2f);
 		loader.step("loading.fonts", 1f, () -> {
 			for (FontWeight w : new FontWeight[] {FontWeight.MEDIUM, FontWeight.SEMI_BOLD}) fonts.prewarm(w, lang.allText());
@@ -556,6 +567,25 @@ public final class GameEngine {
 			return world.streamer().isReady(MenuScene.FOCUS.x, MenuScene.FOCUS.z, 200f);
 		});
 		loader.waitFor("loading.glyphs", 2f, () -> fonts.pendingGlyphs() < 32);
+		loader.waitFor("loading.audio", 1f, () -> soundBankJob.isDone());
+		loader.step("loading.audio_ready", 0.2f, () -> {
+			try {
+				audio.setBank(soundBankJob.join());
+			} catch (RuntimeException e) {
+				// the game stays fully playable without sound
+				LOG.error("Sound synthesis failed; continuing without audio", e);
+			}
+			gameAudio = new team.korscripterdev.mineofduty.audio.GameAudio(this, audio);
+			ui.setSounds(gameAudio);
+		});
+	}
+
+	public team.korscripterdev.mineofduty.audio.AudioEngine audio() {
+		return audio;
+	}
+
+	public team.korscripterdev.mineofduty.audio.GameAudio gameAudio() {
+		return gameAudio;
 	}
 
 	private void onLoaded() {
@@ -626,6 +656,10 @@ public final class GameEngine {
 			uiRenderer.setBlurTexture(renderer.uiBlurTexture(), 0.85f);
 		} else {
 			uiRenderer.setBlurTexture(0, 1f);
+		}
+		if (gameAudio != null) {
+			gameAudio.update(frameDt, paused);
+			audio.update(camera, frameDt, settings().audio, paused && session != null);
 		}
 
 		uiRenderer.begin(fbW, fbH, uiScale);
@@ -779,9 +813,11 @@ public final class GameEngine {
 	// ---------------------------------------------------------------- lifecycle
 
 	public void onAudioContextCreated() {
+		audio.contextCreated();
 	}
 
 	public void onAudioContextLost() {
+		audio.contextLost();
 	}
 
 	public void shutdown() {
@@ -790,6 +826,7 @@ public final class GameEngine {
 		LOG.info("Shutting down");
 		settingsStore.save();
 		try {
+			audio.shutdown();
 			if (session != null && !session.gameOver && !session.endingActive()) saveGame(SaveManager.AUTOSAVE);
 			endSession();
 			parts.dispose();

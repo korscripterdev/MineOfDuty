@@ -126,6 +126,23 @@ public final class ConsoleCommands {
 			return "noclip " + c.noclip;
 		});
 		reg("reloadshaders", "/reloadshaders", "셰이더 다시 불러오기", "Hot-reload shaders", (e, a) -> "shader reload: " + e.shaders().reloadAll() + " failed");
+		reg("sound", "/sound <name>", "소리 재생", "Play a sound", (e, a) -> {
+			var bank = e.audio().bank();
+			if (bank == null) return "audio not loaded";
+			if (!bank.has(a[1])) return "unknown sound; known: " + String.join(", ", new java.util.TreeSet<>(bank.names()));
+			var v = e.audio().play(a[1], (int) System.nanoTime(), team.korscripterdev.mineofduty.audio.AudioEngine.Category.EFFECTS, null, 1f, 1f, 1, 1, false, 9);
+			return v == null ? "could not play (no audio device?)" : "playing " + v.name();
+		});
+		reg("exportsounds", "/exportsounds", "모든 소리를 WAV로 저장", "Export every sound as WAV", (e, a) -> {
+			var bank = e.audio().bank();
+			if (bank == null) return "audio not loaded";
+			java.nio.file.Path dir = e.paths().cache().resolve("sounds");
+			try {
+				return "exported " + team.korscripterdev.mineofduty.audio.WavWriter.exportAll(bank, dir) + " files to " + dir;
+			} catch (java.io.IOException ex) {
+				return "export failed: " + ex.getMessage();
+			}
+		});
 		reg("debug", "/debug", "디버그 화면 전환", "Toggle the debug screen", (e, a) -> {
 			e.debugOverlay().toggle();
 			return "debug " + e.debugOverlay().visible();

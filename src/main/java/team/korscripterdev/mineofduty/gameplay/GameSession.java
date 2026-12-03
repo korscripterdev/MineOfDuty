@@ -505,6 +505,7 @@ public final class GameSession implements AiContext, BossHost, MissionEngine.Act
 		};
 		player.health -= damage * scale;
 		lastHurtFlash = 1f;
+		events.post(GameEvents.Sound.local(infection > 0 ? "bite" : "hurt", 1f));
 		if (infection > 0) {
 			boolean wasInfected = player.infection.isInfected();
 			player.infection.expose(infection * scale);
@@ -521,10 +522,15 @@ public final class GameSession implements AiContext, BossHost, MissionEngine.Act
 		Player p = player;
 		if (!p.hasWeapon() || p.fireCooldown > 0 || p.reloadTimer > 0) return;
 		if (p.magazine <= 0) {
+			if (!p.inventory.has("pulse_cell", 1)) {
+				p.fireCooldown = 0.35f;
+				events.post(GameEvents.Sound.local("dry_fire", 0.8f));
+			}
 			reload();
 			return;
 		}
 		p.fireCooldown = 0.17f;
+		events.post(GameEvents.Sound.local("shot", 0.85f));
 		p.magazine--;
 		p.recoil = Math.min(1f, p.recoil + 0.35f);
 		Vec3 eye = p.eyePosition(new Vec3());
@@ -565,6 +571,7 @@ public final class GameSession implements AiContext, BossHost, MissionEngine.Act
 	}
 
 	private void impact(Vec3 at) {
+		events.post(GameEvents.Sound.at("impact", at, 0.7f));
 		ParticleSystem ps = particles();
 		if (ps != null) ps.emit(ParticleSystem.ENERGY, at, new Vec3(0, 1.2f, 0), 2.5f, 6);
 	}
@@ -573,6 +580,7 @@ public final class GameSession implements AiContext, BossHost, MissionEngine.Act
 		Player p = player;
 		if (p.reloadTimer > 0 || p.magazine >= Player.MAGAZINE_SIZE || !p.inventory.has("pulse_cell", 1)) return;
 		p.reloadTimer = 1.6f;
+		events.post(GameEvents.Sound.local("reload", 0.8f));
 	}
 
 	private void finishReload() {
@@ -592,6 +600,7 @@ public final class GameSession implements AiContext, BossHost, MissionEngine.Act
 		float miss = (1f - shooter.identity.fighter) * 0.08f + dist * 0.0015f;
 		aim.add((rng.nextFloat() - 0.5f) * miss, (rng.nextFloat() - 0.5f) * miss, (rng.nextFloat() - 0.5f) * miss).normalize();
 		shooter.animator.triggerAttack();
+		events.post(GameEvents.Sound.at("shot", eye, 0.8f));
 		noise(shooter.position(), 40f);
 		shoot(eye, aim, shooter.id, 26f);
 	}
@@ -1131,6 +1140,7 @@ public final class GameSession implements AiContext, BossHost, MissionEngine.Act
 			}
 			case SEARCH -> {
 				PointOfInterest poi = world.poi(it.targetId());
+				events.post(GameEvents.Sound.at("search", poi.position, 0.9f));
 				Map<String, Integer> found = data.loot.roll(poi.get("table", "urban"), (poi.id.hashCode() * 31L) ^ world.seed);
 				searchedLoot.put(poi.id, world.totalHours());
 				if (found.isEmpty()) notice("아무것도 없다", "Nothing useful", "BOX");
@@ -1155,9 +1165,11 @@ public final class GameSession implements AiContext, BossHost, MissionEngine.Act
 				return "rest:" + it.targetId();
 			}
 			case STASH -> {
+				events.post(GameEvents.Sound.at("open", world.poi(it.targetId()).position, 0.8f));
 				return "stash:" + world.poi(it.targetId()).get("community", "haven");
 			}
 			case ELEVATOR -> {
+				events.post(GameEvents.Sound.local("elevator", 0.8f));
 				useElevator(world.poi(it.targetId()));
 				return "";
 			}
@@ -1168,7 +1180,11 @@ public final class GameSession implements AiContext, BossHost, MissionEngine.Act
 			case BELL, MIRROR -> {
 				String[] p = it.targetId().split("\\|");
 				BossEncounter b = bosses.get(p[0]);
-				if (b != null) b.interact(this, p[1]);
+				if (b != null && b.interact(this, p[1])) {
+					for (BossEncounter.Device d : b.devices) {
+						if (d.id.equals(p[1])) events.post(GameEvents.Sound.at(it.kind() == Interaction.Kind.BELL ? "bell" : "mirror", d.position, 1f));
+					}
+				}
 				return "";
 			}
 			default -> {
