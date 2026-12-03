@@ -55,10 +55,11 @@
 | [AI_SYSTEM](docs/AI_SYSTEM.md) · [NPC_SYSTEM](docs/NPC_SYSTEM.md) | NPC 두뇌, 기억·관계, 감염·치료·결정 |
 | [CAMPAIGN_GUIDE](docs/CAMPAIGN_GUIDE.md) · [DIALOGUE_FORMAT](docs/DIALOGUE_FORMAT.md) | 임무·대사 데이터 형식 |
 | [EDITOR_GUIDE](docs/EDITOR_GUIDE.md) · [MAP_FORMAT](docs/MAP_FORMAT.md) | 맵 편집기, 맵 파일 형식 |
+| [AUDIO](docs/AUDIO.md) | 소리 합성, 음악·환경음 전환, 재생 구조 |
 | [PLATFORM_SUPPORT](docs/PLATFORM_SUPPORT.md) · [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) | 지원 환경, 문제 해결 |
 | [CONTRIBUTING](CONTRIBUTING.md) · [CHANGELOG](CHANGELOG.md) · [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES.md) | 기여, 변경 기록, 외부 자료 |
 
 ## 현재 상태 (정직한 요약)
 
 이 프로젝트는 **알파** 단계입니다. 구현·검증 범위와 아직 없는 기능은 [CHANGELOG](CHANGELOG.md)의 "알려진 한계"에 정리되어 있습니다.
-가장 큰 공백: **오디오(효과음·음악·음성)는 아직 구현되지 않아 게임이 무음**이며, 보스 4종 중 자동 통합 테스트로 끝까지 검증된 것은 컨덕터뿐입니다.
+오디오는 전부 코드로 합성합니다(효과음·환경음·상황별 음악). 대사에는 녹음된 음성 대신 화자 목소리 높이의 짧은 음절 소리가 붙습니다. 보스 4종 중 자동 통합 테스트로 끝까지 검증된 것은 컨덕터뿐입니다.

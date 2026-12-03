@@ -11,7 +11,7 @@ Fabric API 없이 Mixin 7개로 연결합니다 (`mixin/`).
 | `MinecraftMixin` | `setScreen`을 빈 `HostScreen`으로 바꿔 바닐라 화면 차단, 창 제목, 프레임 제한, 종료 처리 |
 | `KeyboardHandlerMixin`, `MouseHandlerMixin` | 키·문자·버튼·이동·휠을 `InputSink`(자체 `InputSystem`)로 전달 |
 | `MusicManagerMixin` | 바닐라 음악 정지 |
-| `AudioLibraryMixin` | 오디오 장치 생성/해제 시점 알림 (자체 오디오 엔진 연결 지점 — 아직 사용처 없음) |
+| `AudioLibraryMixin` | 오디오 장치 생성/해제 시점을 `AudioEngine`에 알려 소스·버퍼를 해제하고 다시 만들게 함 |
 | `ShaderInstanceAccessor` | 바닐라 셰이더 상태 캐시 무효화 |
 
 GL 상태는 `GlBridge`가 프레임 끝에 마인크래프트가 기대하는 상태로 되돌립니다(`GlStateManager` 캐시와 일치).
@@ -38,6 +38,7 @@ GL 상태는 `GlBridge`가 프레임 끝에 마인크래프트가 기대하는 �
 | 이야기 | `mission`, `dialogue`, `story`, `boss`, `cinematic`, `ending` |
 | 화면 | `menu`, `hud`, `screens`, `map`, `chat`, `console` |
 | 저장·편집 | `save`, `editor` |
+| 오디오 | `audio` (합성, OpenAL 재생, 음악·환경음 지휘 — docs/AUDIO.md) |
 | 진단 | `diagnostics` (크래시 리포트, 안전 모드, F3, 자기 테스트) |
 
 ## 데이터

@@ -30,4 +30,4 @@ These are provided by the Minecraft launcher / Fabric Loader and are not redistr
 | Gradle (wrapper) | Apache License 2.0 |
 | JUnit 5 | Eclipse Public License 2.0 |
 
-All textures, meshes, characters, story text and shaders in this project are original work created for Mine of Duty (procedurally generated at load time where applicable).
+All textures, meshes, characters, story text, shaders, sound effects and music in this project are original work created for Mine of Duty (procedurally generated at load time where applicable).
